@@ -1,0 +1,5308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoreDesx - Payment</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    background:
+        #f5f7fb;
+
+    color:
+        #1e293b;
+
+    overflow-x:
+        hidden;
+}
+
+body.menu-open {
+    overflow:
+        hidden;
+}
+
+a {
+    text-decoration:
+        none;
+}
+
+button {
+    font-family:
+        inherit;
+}
+
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+
+    --sidebar-width:
+        280px;
+
+    --sidebar-collapsed-width:
+        76px;
+
+    --mobile-sidebar-width:
+        min(280px, 88vw);
+
+    --primary:
+        #2563eb;
+
+    --primary-dark:
+        #1d4ed8;
+
+    --sidebar-bg:
+        #111827;
+
+    --sidebar-hover:
+        #1f2937;
+
+    --sidebar-border:
+        #263244;
+
+    --text:
+        #cbd5e1;
+
+    --muted:
+        #94a3b8;
+
+    --transition:
+        0.3s ease;
+}
+
+
+/* =========================================================
+   MOBILE MENU BUTTON
+========================================================= */
+
+.mobile-menu {
+
+    display:
+        none;
+
+    position:
+        fixed;
+
+    top:
+        14px;
+
+    left:
+        14px;
+
+    width:
+        44px;
+
+    height:
+        44px;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        none;
+
+    background:
+        var(--primary);
+
+    color:
+        #fff;
+
+    border-radius:
+        10px;
+
+    cursor:
+        pointer;
+
+    z-index:
+        1100;
+
+    font-size:
+        18px;
+
+    box-shadow:
+        0 6px 18px
+        rgba(37, 99, 235, .30);
+
+    transition:
+        .2s ease;
+}
+
+.mobile-menu:hover {
+    background:
+        var(--primary-dark);
+}
+
+.mobile-menu:active {
+    transform:
+        scale(.95);
+}
+
+
+/* =========================================================
+   OVERLAY
+========================================================= */
+
+.overlay {
+
+    position:
+        fixed;
+
+    inset:
+        0;
+
+    display:
+        none;
+
+    background:
+        rgba(15, 23, 42, .65);
+
+    z-index:
+        950;
+
+    opacity:
+        0;
+
+    backdrop-filter:
+        blur(2px);
+
+    transition:
+        opacity .3s ease;
+}
+
+.overlay.show {
+
+    display:
+        block;
+
+    opacity:
+        1;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.sidebar {
+
+    position:fixed;
+    top:  0;
+    left: 0;
+    width: var(--sidebar-width);
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:var(--sidebar-bg);
+    color:#fff;
+    z-index:1000;
+    overflow:hidden;
+    box-shadow:5px 0 25px rgba(0,0,0,.08);
+    transition:width var(--transition), transform var(--transition);
+}
+
+
+/* =========================================================
+   SIDEBAR HEADER
+========================================================= */
+
+.sidebar-header {
+    height:72px;
+    min-height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+    border-bottom:1px solid var(--sidebar-border);
+    flex-shrink:0;
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.brand {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        11px;
+
+    min-width:
+        0;
+}
+
+.brand-icon {
+    width:42px;
+
+    min-width:42px;
+    height:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(135deg,#2563eb,#1d4ed8);
+    border-radius:10px;
+    font-size:18px;
+    flex-shrink:0;
+}
+.brand-text strong {
+    display:block;
+    font-size:14px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.brand-text span {
+    display:block;
+    margin-top:3px;
+    color:var(--muted);
+    font-size:10px;
+    white-space:nowrap;
+}
+
+
+/* =========================================================
+   COLLAPSE BUTTON
+========================================================= */
+
+.collapse-btn {
+
+    width:
+        34px;
+
+    height:
+        34px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        none;
+
+    background:
+        var(--sidebar-hover);
+
+    color:
+        var(--text);
+
+    border-radius:
+        7px;
+
+    cursor:
+        pointer;
+
+    flex-shrink:
+        0;
+
+    transition:
+        .25s ease;
+}
+
+.collapse-btn:hover {
+
+    background:
+        var(--primary);
+
+    color:
+        #fff;
+}
+
+
+/* =========================================================
+   SIDEBAR BODY
+========================================================= */
+
+.sidebar-body {
+
+    flex:
+        1;
+
+    overflow-y:
+        auto;
+
+    overflow-x:
+        hidden;
+
+    padding:
+        15px 12px 20px;
+}
+
+.sidebar-body::-webkit-scrollbar {
+    width:
+        5px;
+}
+
+.sidebar-body::-webkit-scrollbar-track {
+    background:
+        var(--sidebar-bg);
+}
+
+.sidebar-body::-webkit-scrollbar-thumb {
+
+    background:
+        #374151;
+
+    border-radius:
+        10px;
+}
+
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.section-title {
+
+    padding:
+        10px 12px 8px;
+
+    color:
+        #64748b;
+
+    font-size:
+        10px;
+
+    text-transform:
+        uppercase;
+
+    letter-spacing:
+        1px;
+
+    font-weight:
+        700;
+}
+
+
+/* =========================================================
+   MENU
+========================================================= */
+
+.menu,
+.submenu {
+
+    list-style:
+        none;
+
+    padding:
+        0;
+
+    margin:
+        0;
+}
+
+.menu-item {
+
+    margin-bottom:
+        4px;
+}
+
+.menu-link {
+
+    width:
+        100%;
+
+    min-height:
+        46px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    padding:
+        11px 13px;
+
+    border-radius:
+        9px;
+
+    color:
+        var(--text);
+
+    cursor:
+        pointer;
+
+    position:
+        relative;
+
+    transition:
+        .25s ease;
+}
+
+.menu-link:hover {
+
+    background:
+        var(--sidebar-hover);
+
+    color:
+        #fff;
+}
+
+.menu-left {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        12px;
+
+    min-width:
+        0;
+}
+
+.menu-icon {
+
+    width:
+        21px;
+
+    text-align:
+        center;
+
+    font-size:
+        16px;
+
+    flex-shrink:
+        0;
+}
+
+.menu-name {
+
+    font-size:
+        13px;
+
+    font-weight:
+        500;
+
+    white-space:
+        nowrap;
+}
+
+
+/* =========================================================
+   ACTIVE MENU
+========================================================= */
+
+.menu-item.active >
+.menu-link {
+
+    background:
+        linear-gradient(
+            90deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color:
+        #fff;
+
+    box-shadow:
+        0 5px 16px
+        rgba(37,99,235,.25);
+}
+
+
+/* =========================================================
+   ARROW
+========================================================= */
+
+.arrow {
+
+    font-size:
+        11px;
+
+    color:
+        var(--muted);
+
+    transition:
+        .35s ease;
+}
+
+.menu-item.active >
+.menu-link .arrow {
+
+    transform:
+        rotate(180deg);
+
+    color:
+        #fff;
+}
+
+
+/* =========================================================
+   SUBMENU
+========================================================= */
+
+.submenu {
+
+    position:
+        relative;
+
+    margin:
+        6px 0 7px 13px;
+
+    padding-left:
+        17px;
+
+    border-left:
+        1px solid
+        rgba(148,163,184,.22);
+
+    max-height:
+        0;
+
+    overflow:
+        hidden;
+
+    opacity:
+        0;
+
+    transform:
+        translateY(-8px);
+
+    transition:
+
+        max-height .45s
+        cubic-bezier(.4,0,.2,1),
+
+        opacity .3s ease,
+
+        transform .35s ease;
+}
+
+.menu-item.active >
+.submenu {
+
+    max-height:
+        2000px;
+
+    opacity:
+        1;
+
+    transform:
+        translateY(0);
+
+    padding-top:
+        5px;
+
+    padding-bottom:
+        8px;
+}
+
+
+/* =========================================================
+   SUBMENU ITEM
+========================================================= */
+
+.submenu > li {
+
+    position:
+        relative;
+
+    margin:
+        3px 0;
+}
+
+.submenu > li::before {
+
+    content:
+        "";
+
+    position:
+        absolute;
+
+    left:
+        -17px;
+
+    top:
+        50%;
+
+    width:
+        16px;
+
+    height:
+        1px;
+
+    background:
+        rgba(148,163,184,.22);
+}
+
+.submenu-link {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    width:
+        100%;
+
+    min-height:
+        40px;
+
+    padding:
+        9px 13px;
+
+    border-radius:
+        7px;
+
+    color:
+        var(--muted);
+
+    font-size:
+        12px;
+
+    font-weight:
+        500;
+
+    transition:
+        .25s ease;
+}
+
+.submenu-link::before {
+
+    content:
+        "";
+
+    width:
+        5px;
+
+    height:
+        5px;
+
+    border-radius:
+        50%;
+
+    background:
+        #64748b;
+
+    margin-right:
+        10px;
+
+    flex-shrink:
+        0;
+}
+
+.submenu-link:hover {
+
+    background:
+        rgba(37,99,235,.12);
+
+    color:
+        #fff;
+
+    padding-left:
+        18px;
+}
+
+.submenu-link:hover::before {
+
+    background:
+        #60a5fa;
+
+    transform:
+        scale(1.5);
+}
+
+.submenu-link.active {
+
+    background:
+        rgba(37,99,235,.16);
+
+    color:
+        #60a5fa;
+
+    font-weight:
+        600;
+
+    box-shadow:
+        inset 3px 0 0
+        #2563eb;
+}
+
+
+/* =========================================================
+   NESTED SUBMENU
+========================================================= */
+
+.submenu .submenu {
+
+    margin-left:
+        7px;
+
+    padding-left:
+        15px;
+
+    border-left:
+        1px dashed
+        rgba(148,163,184,.25);
+}
+
+
+/* =========================================================
+   SIDEBAR FOOTER
+========================================================= */
+
+.sidebar-footer {
+
+    padding:
+        12px;
+
+    border-top:
+        1px solid
+        var(--sidebar-border);
+
+    flex-shrink:
+        0;
+}
+
+
+/* =========================================================
+   SUPPORT BOX
+========================================================= */
+
+.support-box {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        10px;
+
+    padding:
+        11px;
+
+    border-radius:
+        10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #1e293b,
+            #172033
+        );
+
+    border:
+        1px solid
+        rgba(148,163,184,.15);
+
+    transition:
+        .25s ease;
+}
+
+.support-box:hover {
+
+    background:
+        linear-gradient(
+            135deg,
+            #243247,
+            #1e293b
+        );
+
+    border-color:
+        rgba(96,165,250,.35);
+}
+
+
+/* =========================================================
+   SUPPORT AVATAR
+========================================================= */
+
+.support-avatar {
+
+    width:
+        38px;
+
+    min-width:
+        38px;
+
+    height:
+        38px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color:
+        #fff;
+
+    font-size:
+        16px;
+
+    box-shadow:
+        0 5px 15px
+        rgba(37,99,235,.25);
+}
+
+
+/* =========================================================
+   SUPPORT INFO
+========================================================= */
+
+.support-info {
+
+    flex:
+        1;
+
+    min-width:
+        0;
+}
+
+.support-info strong {
+
+    display:
+        block;
+
+    color:
+        #fff;
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+    white-space:
+        nowrap;
+}
+
+.support-info span {
+
+    display:
+        block;
+
+    margin-top:
+        3px;
+
+    color:
+        #94a3b8;
+
+    font-size:
+        10px;
+
+    white-space:
+        nowrap;
+
+    overflow:
+        hidden;
+
+    text-overflow:
+        ellipsis;
+}
+
+
+/* =========================================================
+   SUPPORT BUTTON
+========================================================= */
+
+.support-btn {
+
+    width:
+        30px;
+
+    height:
+        30px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        none;
+
+    border-radius:
+        7px;
+
+    background:
+        rgba(37,99,235,.15);
+
+    color:
+        #60a5fa;
+
+    cursor:
+        pointer;
+
+    flex-shrink:
+        0;
+
+    transition:
+        .25s ease;
+}
+
+.support-btn:hover {
+
+    background:
+        #2563eb;
+
+    color:
+        #fff;
+
+    transform:
+        translateX(2px);
+}
+
+
+/* =========================================================
+   COLLAPSED SIDEBAR
+========================================================= */
+
+body.sidebar-collapsed
+.sidebar {
+
+    width:
+        var(--sidebar-collapsed-width);
+}
+
+body.sidebar-collapsed
+.brand-text,
+
+body.sidebar-collapsed
+.section-title,
+
+body.sidebar-collapsed
+.menu-name,
+
+body.sidebar-collapsed
+.arrow {
+
+    display:
+        none;
+}
+
+body.sidebar-collapsed
+.sidebar-header {
+
+    justify-content:
+        center;
+
+    padding:
+        0;
+}
+
+body.sidebar-collapsed
+.menu-link {
+
+    justify-content:
+        center;
+
+    padding-left:
+        0;
+
+    padding-right:
+        0;
+}
+
+body.sidebar-collapsed
+.menu-left {
+
+    justify-content:
+        center;
+
+    width:
+        100%;
+}
+
+body.sidebar-collapsed
+.submenu {
+
+    display:
+        none !important;
+}
+
+
+/* =========================================================
+   COLLAPSED SUPPORT
+========================================================= */
+
+body.sidebar-collapsed
+.support-box {
+
+    justify-content:
+        center;
+
+    padding:
+        8px;
+}
+
+body.sidebar-collapsed
+.support-info,
+
+body.sidebar-collapsed
+.support-btn {
+
+    display:
+        none;
+}
+
+body.sidebar-collapsed
+.support-avatar {
+
+    width:
+        40px;
+
+    height:
+        40px;
+}
+
+
+/* =========================================================
+   TOOLTIP
+========================================================= */
+
+body.sidebar-collapsed
+.menu-link:hover::after {
+
+    content:
+        attr(data-tooltip);
+
+    position:
+        absolute;
+
+    left:
+        calc(100% + 12px);
+
+    top:
+        50%;
+
+    transform:
+        translateY(-50%);
+
+    background:
+        #111827;
+
+    color:
+        #fff;
+
+    padding:
+        8px 12px;
+
+    border-radius:
+        6px;
+
+    font-size:
+        12px;
+
+    white-space:
+        nowrap;
+
+    z-index:
+        2000;
+}
+/* =========================================================
+   SUPPORT MODAL
+========================================================= */
+
+.support-modal {
+
+    position:
+        fixed;
+
+    inset:
+        0;
+
+    display:
+        none;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    padding:
+        20px;
+
+    background:
+        rgba(15,23,42,.65);
+
+    z-index:
+        3000;
+
+    opacity:
+        0;
+}
+
+.support-modal.show {
+
+    display:
+        flex;
+
+    opacity:
+        1;
+}
+
+.support-modal-card {
+
+    width:
+        100%;
+
+    max-width:
+        430px;
+
+    background:
+        #fff;
+
+    border-radius:
+        18px;
+
+    padding:
+        28px;
+
+    position:
+        relative;
+
+    box-shadow:
+        0 25px 60px
+        rgba(0,0,0,.25);
+
+    animation:
+        supportOpen
+        .25s
+        ease;
+}
+
+@keyframes supportOpen {
+
+    from {
+
+        transform:
+            translateY(20px)
+            scale(.96);
+
+        opacity:
+            0;
+    }
+
+    to {
+
+        transform:
+            translateY(0)
+            scale(1);
+
+        opacity:
+            1;
+    }
+}
+
+
+/* =========================================================
+   SUPPORT CLOSE
+========================================================= */
+
+.support-close {
+
+    position:
+        absolute;
+
+    top:
+        15px;
+
+    right:
+        15px;
+
+    width:
+        34px;
+
+    height:
+        34px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border:
+        none;
+
+    border-radius:
+        8px;
+
+    background:
+        #f1f5f9;
+
+    color:
+        #64748b;
+
+    cursor:
+        pointer;
+
+    transition:
+        .2s ease;
+}
+
+.support-close:hover {
+
+    background:
+        #fee2e2;
+
+    color:
+        #ef4444;
+}
+
+
+/* =========================================================
+   SUPPORT MODAL ICON
+========================================================= */
+
+.support-modal-icon {
+
+    width:
+        64px;
+
+    height:
+        64px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    margin:
+        0 auto 15px;
+
+    border-radius:
+        16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color:
+        #fff;
+
+    font-size:
+        26px;
+}
+
+
+/* =========================================================
+   SUPPORT MODAL TEXT
+========================================================= */
+
+.support-modal-card h3 {
+
+    text-align:
+        center;
+
+    color:
+        #111827;
+
+    font-size:
+        21px;
+
+    margin-bottom:
+        6px;
+}
+
+.support-modal-card > p {
+
+    text-align:
+        center;
+
+    color:
+        #64748b;
+
+    font-size:
+        13px;
+
+    margin-bottom:
+        22px;
+}
+
+
+/* =========================================================
+   SUPPORT ACTIONS
+========================================================= */
+
+.support-actions {
+
+    display:
+        grid;
+
+    gap:
+        10px;
+}
+
+.support-actions a {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        13px;
+
+    padding:
+        12px;
+
+    border-radius:
+        10px;
+
+    background:
+        #f8fafc;
+
+    color:
+        #1e293b;
+
+    transition:
+        .2s ease;
+}
+
+.support-actions a:hover {
+
+    background:
+        #eff6ff;
+
+    color:
+        #2563eb;
+
+    transform:
+        translateX(3px);
+}
+
+.support-actions a > i {
+
+    width:
+        40px;
+
+    height:
+        40px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        9px;
+
+    background:
+        #dbeafe;
+
+    color:
+        #2563eb;
+
+    flex-shrink:
+        0;
+}
+
+.support-actions strong {
+
+    display:
+        block;
+
+    font-size:
+        13px;
+}
+
+.support-actions span {
+
+    display:
+        block;
+
+    margin-top:
+        3px;
+
+    color:
+        #64748b;
+
+    font-size:
+        11px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1024px) {
+
+    :root {
+
+        --sidebar-width:
+            260px;
+
+        --sidebar-collapsed-width:
+            72px;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    :root {
+
+        --mobile-sidebar-width:
+            min(280px, 88vw);
+    }
+
+
+    .sidebar {
+
+        width:
+            var(--mobile-sidebar-width);
+
+        transform:
+            translateX(-105%);
+    }
+
+
+    .sidebar.mobile-open {
+
+        transform:
+            translateX(0);
+    }
+
+
+    .mobile-menu {
+
+        display:
+            flex;
+    }
+
+
+    .collapse-btn {
+
+        display:
+            none;
+    }
+
+    body.sidebar-collapsed
+    .sidebar {
+
+        width:
+            var(--mobile-sidebar-width);
+
+        transform:
+            translateX(-105%);
+    }
+
+
+    body.sidebar-collapsed
+    .sidebar.mobile-open {
+
+        transform:
+            translateX(0);
+    }
+
+
+    body.sidebar-collapsed
+    .brand-text,
+
+    body.sidebar-collapsed
+    .section-title,
+
+    body.sidebar-collapsed
+    .menu-name,
+
+    body.sidebar-collapsed
+    .arrow {
+
+        display:
+            block;
+    }
+
+
+    body.sidebar-collapsed
+    .sidebar-header {
+
+        justify-content:
+            space-between;
+
+        padding:
+            0 16px;
+    }
+
+
+    body.sidebar-collapsed
+    .menu-link {
+
+        justify-content:
+            space-between;
+
+        padding:
+            11px 13px;
+    }
+
+
+    body.sidebar-collapsed
+    .menu-left {
+
+        justify-content:
+            flex-start;
+
+        width:
+            auto;
+    }
+
+
+    body.sidebar-collapsed
+    .submenu {
+
+        display:
+            block;
+    }
+
+
+    body.sidebar-collapsed
+    .support-info,
+
+    body.sidebar-collapsed
+    .support-btn {
+
+        display:
+            block;
+    }
+
+
+    body.sidebar-collapsed
+    .support-box {
+
+        justify-content:
+            flex-start;
+
+        padding:
+            11px;
+    }
+
+
+    body.sidebar-collapsed
+    .support-btn {
+
+        display:
+            flex;
+    }
+
+
+    body.sidebar-collapsed
+    .menu-link:hover::after {
+
+        display:
+            none;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    :root {
+
+        --mobile-sidebar-width:
+            86vw;
+    }
+
+    .mobile-menu {
+
+        top:
+            10px;
+
+        left:
+            10px;
+
+        width:
+            42px;
+
+        height:
+            42px;
+    }
+
+    .sidebar-header {
+
+        height:
+            64px;
+
+        min-height:
+            64px;
+    }
+
+    .support-modal-card {
+
+        padding:
+            24px 18px;
+    }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+
+    :root {
+
+        --mobile-sidebar-width:
+            92vw;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        transition-duration:
+            .01ms !important;
+
+        animation-duration:
+            .01ms !important;
+
+        scroll-behavior:
+            auto !important;
+    }
+
+}
+
+
+/* =========================================================
+   TOUCH DEVICES - prevent "stuck" hover state after a tap
+========================================================= */
+
+@media (hover: none) {
+
+    .mobile-menu:hover {
+        background: var(--primary);
+    }
+
+    .collapse-btn:hover {
+        background: var(--sidebar-hover);
+        color: var(--text);
+    }
+
+    .menu-link:hover {
+        background: transparent;
+        color: var(--text);
+    }
+
+    .menu-link:hover::after {
+        display: none;
+    }
+
+    .submenu-link:hover {
+        background: transparent;
+        color: var(--muted);
+        padding-left: 13px;
+    }
+
+    .submenu-link:hover::before {
+        background: #64748b;
+        transform: none;
+    }
+
+    .support-box:hover {
+        background: linear-gradient(135deg, #1e293b, #172033);
+        border-color: rgba(148, 163, 184, .15);
+    }
+
+    .support-btn:hover {
+        background: rgba(37, 99, 235, .15);
+        color: #60a5fa;
+        transform: none;
+    }
+
+    .support-close:hover {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+}
+
+
+/* =========================================================
+   SAFE AREA (notched phones) + HELP LINE POPUP SCROLL SAFETY
+========================================================= */
+
+.mobile-menu {
+    top: calc(14px + env(safe-area-inset-top));
+    left: calc(14px + env(safe-area-inset-left));
+}
+
+.sidebar-header {
+    padding-top: env(safe-area-inset-top);
+}
+
+.support-modal {
+    padding-top: calc(20px + env(safe-area-inset-top));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.support-modal-card {
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 480px) {
+
+    .mobile-menu {
+        top: calc(10px + env(safe-area-inset-top));
+        left: calc(10px + env(safe-area-inset-left));
+    }
+
+}
+
+/* =========================
+   ROOT (page/topbar variables)
+========================= */
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1748b5;
+    --text-dark:#172554;
+    --muted-dark:#71809d;
+    --border:#e3e8f2;
+    --bg:#f7f9fc;
+    --white:#ffffff;
+    --danger:#ef4444;
+    --success:#16a34a;
+    --topbar:67px;
+}
+
+/* =========================
+   RESET (page-level)
+========================= */
+body{
+    font-family:"Inter",sans-serif;
+    background:var(--bg);
+    color:var(--text-dark);
+    font-size:13px;
+}
+
+button,
+input,
+select{
+    font-family:inherit;
+}
+
+/* =========================
+   MAIN CONTENT AREA
+   (sidebar is position:fixed, so the content column must be
+   pushed over by its width, and shrink back when collapsed)
+========================= */
+
+.main {
+
+    margin-left: var(--sidebar-width);
+
+    width: calc(100% - var(--sidebar-width));
+
+    min-height: 100vh;
+
+    transition: margin-left 0.3s ease, width 0.3s ease;
+
+}
+
+body.sidebar-collapsed .main {
+
+    margin-left: var(--sidebar-collapsed-width);
+
+    width: calc(100% - var(--sidebar-collapsed-width));
+
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.topbar{
+    position:sticky;
+    top:0;
+    height:var(--topbar);
+    background:#fff;
+    border-bottom:1px solid #e5e9f0;
+    z-index:900;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 24px 0 20px;
+}
+
+.top-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.icon-btn{
+    width:36px;
+    height:36px;
+    border:1px solid #e4e9f2;
+    background:#fff;
+    color:#203b83;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:15px;
+}
+
+.icon-btn:hover{
+    background:#f5f8ff;
+}
+
+.top-right{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.company-select{
+    height:40px;
+    min-width:230px;
+    padding:0 14px;
+    border:1px solid #e1e6ef;
+    border-radius:7px;
+    background:#fff;
+    color:#172554;
+    font-size:12px;
+    font-weight:600;
+}
+
+.top-icon{
+    position:relative;
+    width:25px;
+    height:35px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#162d78;
+    font-size:18px;
+}
+
+.notification-badge{
+    position:absolute;
+    right:-4px;
+    top:1px;
+    min-width:16px;
+    height:16px;
+    border-radius:50%;
+    background:#ef4444;
+    color:#fff;
+    font-size:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+}
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    cursor:pointer;
+}
+
+.user-img{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #eef2f8;
+}
+
+.user-info{
+    line-height:1.25;
+}
+
+.user-name{
+    font-size:12px;
+    font-weight:600;
+}
+
+.user-role{
+    font-size:11px;
+    color:#2563eb;
+    margin-top:3px;
+}
+
+.user i{
+    font-size:11px;
+    margin-left:5px;
+}
+
+/* =========================
+   BREADCRUMB
+========================= */
+.breadcrumb{
+    height:50px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:0 28px;
+    color:#70809f;
+    font-size:11px;
+    background:#f9fbfe;
+}
+
+.breadcrumb a{
+    color:#2563eb;
+    font-weight:500;
+}
+
+.breadcrumb i{
+    color:#8b98b0;
+    font-size:10px;
+}
+
+/* =========================
+   PAGE CONTENT
+========================= */
+.page{
+    padding:0 12px 30px;
+}
+
+.card{
+    background:#fff;
+    border:1px solid #edf0f5;
+    border-radius:9px;
+    box-shadow:0 4px 15px rgba(25,45,85,.045);
+    margin-bottom:16px;
+}
+
+/* =========================
+   CARD HEADER
+========================= */
+.card-header{
+    min-height:56px;
+    display:flex;
+    align-items:center;
+    padding:0 20px;
+    gap:12px;
+}
+
+.title-icon{
+    width:30px;
+    height:30px;
+    background:#2869e9;
+    color:#fff;
+    border-radius:7px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+}
+
+.card-title{
+    font-size:16px;
+    font-weight:700;
+    color:#172554;
+}
+
+.header-collapse{
+    margin-left:auto;
+    width:28px;
+    height:28px;
+    border:1px solid #e4e8ef;
+    background:#fff;
+    border-radius:50%;
+    color:#182c70;
+}
+
+/* =========================
+   PAYMENT FORM
+========================= */
+.payment-body{
+    padding:8px 20px 16px;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1.15fr 1.05fr .9fr .9fr;
+    gap:19px;
+}
+
+.form-group{
+    min-width:0;
+}
+
+.form-label{
+    display:block;
+    color:#7b88a4;
+    font-size:11px;
+    margin-bottom:2px;
+    padding-left:1px;
+}
+
+.form-control{
+    width:100%;
+    height:53px;
+    border:1px solid #e1e6ef;
+    border-radius:7px;
+    background:#fff;
+    padding:0 14px;
+    color:#172554;
+    outline:none;
+    font-size:12px;
+    transition:.2s;
+}
+
+.form-control:focus{
+    border-color:#7ca1ef;
+    box-shadow:0 0 0 3px rgba(37,99,235,.06);
+}
+
+.select-wrap{
+    position:relative;
+}
+
+.select-wrap select{
+    appearance:none;
+    padding-right:35px;
+}
+
+.select-wrap::after{
+    content:"\f078";
+    font-family:"Font Awesome 6 Free";
+    font-weight:900;
+    position:absolute;
+    right:13px;
+    bottom:20px;
+    color:#132967;
+    font-size:10px;
+    pointer-events:none;
+}
+
+.amount-box{
+    position:relative;
+}
+
+.amount-box .currency{
+    position:absolute;
+    left:13px;
+    bottom:19px;
+    color:#6d7890;
+    font-size:13px;
+}
+
+.amount-box input{
+    padding-left:28px;
+}
+
+.amount-box .spinner{
+    position:absolute;
+    right:8px;
+    bottom:10px;
+    display:flex;
+    flex-direction:column;
+}
+
+.spinner button{
+    width:19px;
+    height:15px;
+    border:0;
+    background:transparent;
+    color:#152d72;
+    font-size:9px;
+}
+
+.disabled-input{
+    background:#f6f7f9;
+    color:#1f2937;
+}
+
+.form-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:14px;
+    margin-top:20px;
+}
+
+.btn{
+    height:40px;
+    min-width:130px;
+    padding:0 20px;
+    border-radius:6px;
+    border:1px solid transparent;
+    font-size:12px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+
+.btn-reset{
+    background:#fff;
+    border-color:#ff8a8a;
+    color:#ef4444;
+}
+
+.btn-reset:hover{
+    background:#fff4f4;
+}
+
+.btn-proceed{
+    background:#19a952;
+    color:#fff;
+}
+
+.btn-proceed:hover{
+    background:#128c43;
+}
+
+/* =========================
+   DUE INVOICES
+========================= */
+.invoice-body{
+    padding:0 14px 16px;
+}
+
+.invoice-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 6px 16px;
+}
+
+.search-box{
+    position:relative;
+    width:345px;
+}
+
+.search-box input{
+    width:100%;
+    height:40px;
+    border:1px solid #e1e6ef;
+    border-radius:7px;
+    padding:0 40px 0 13px;
+    outline:none;
+    font-size:11px;
+}
+
+.search-box i{
+    position:absolute;
+    right:14px;
+    top:13px;
+    color:#122b71;
+}
+
+.summary{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    text-align:right;
+}
+
+.summary-line{
+    font-size:12px;
+    font-weight:600;
+}
+
+.summary-line span{
+    margin-left:5px;
+    color:#1762e6;
+}
+
+.summary-line.due span{
+    color:#ef4444;
+}
+
+.table-wrap{
+    overflow-x:auto;
+}
+
+.invoice-table{
+    width:100%;
+    min-width:950px;
+    border-collapse:collapse;
+}
+
+.invoice-table thead th{
+    background:#f2f5fb;
+    color:#172554;
+    height:37px;
+    font-size:10px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.invoice-table td{
+    height:43px;
+    border-bottom:1px solid #edf0f5;
+    text-align:center;
+    color:#28344f;
+    font-size:10px;
+    white-space:nowrap;
+}
+
+.pay-input{
+    height:35px;
+    width:190px;
+    border:1px solid #e1e6ef;
+    border-radius:6px;
+    outline:none;
+    padding-left:40px;
+    font-size:11px;
+}
+
+.pay-input-wrap{
+    position:relative;
+    display:inline-block;
+}
+
+.pay-input-wrap .currency{
+    position:absolute;
+    left:11px;
+    top:10px;
+    color:#71809a;
+    z-index:2;
+}
+
+.amount-bank{
+    width:150px;
+    height:35px;
+    border:1px solid #e1e6ef;
+    border-radius:6px;
+    outline:none;
+    padding:0 8px;
+    font-size:11px;
+}
+
+/* =========================
+   PAGINATION
+========================= */
+.table-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:17px 0 4px;
+}
+
+.entries{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#26365d;
+    font-size:11px;
+}
+
+.entries select{
+    width:56px;
+    height:34px;
+    border:1px solid #e1e6ef;
+    border-radius:6px;
+    padding-left:10px;
+    outline:none;
+}
+
+.pagination{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.page-btn{
+    width:35px;
+    height:35px;
+    border:1px solid #e2e7ef;
+    background:#fff;
+    border-radius:7px;
+    color:#1a3273;
+}
+
+.page-btn.active{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+}
+
+.page-btn:hover:not(.active){
+    background:#f4f7ff;
+}
+
+/* =========================
+   RESPONSIVE (page/topbar)
+========================= */
+@media(max-width:1200px){
+
+    .form-grid{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .company-select{
+        min-width:190px;
+    }
+
+}
+
+@media(max-width:900px){
+
+    .company-select{
+        display:none;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .main {
+
+        margin-left: 0;
+
+        width: 100%;
+
+    }
+
+    body.sidebar-collapsed .main {
+
+        margin-left: 0;
+
+        width: 100%;
+
+    }
+
+    .top-right{
+        gap:9px;
+    }
+
+    .user-info{
+        display:none;
+    }
+
+}
+
+@media(max-width:700px){
+
+    .topbar{
+        padding:0 12px;
+    }
+
+    .breadcrumb{
+        padding:0 15px;
+    }
+
+    .page{
+        padding:0 8px 20px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+        gap:13px;
+    }
+
+    .payment-body{
+        padding:8px 13px 16px;
+    }
+
+    .card-header{
+        padding:0 13px;
+    }
+
+    .invoice-top{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:15px;
+    }
+
+    .search-box{
+        width:100%;
+    }
+
+    .summary{
+        width:100%;
+        text-align:left;
+    }
+
+    .form-actions{
+        justify-content:stretch;
+    }
+
+    .form-actions .btn{
+        flex:1;
+        min-width:0;
+    }
+
+    .table-footer{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:15px;
+    }
+
+    .pagination{
+        width:100%;
+        justify-content:flex-end;
+    }
+
+}
+
+@media(max-width:450px){
+
+    body{
+        font-size:12px;
+    }
+
+    .topbar{
+        height:60px;
+    }
+
+    .breadcrumb{
+        height:45px;
+    }
+
+    .top-icon{
+        font-size:16px;
+    }
+
+    .user-img{
+        width:31px;
+        height:31px;
+    }
+
+    .icon-btn{
+        width:34px;
+        height:34px;
+    }
+
+    .card-title{
+        font-size:14px;
+    }
+
+    .title-icon{
+        width:28px;
+        height:28px;
+    }
+
+    .btn{
+        height:38px;
+        font-size:11px;
+    }
+
+    .pagination{
+        gap:5px;
+    }
+
+    .page-btn{
+        width:31px;
+        height:31px;
+    }
+
+}
+
+/* =========================
+   SCROLLBAR
+========================= */
+::-webkit-scrollbar{
+    width:6px;
+    height:6px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:20px;
+}
+
+::-webkit-scrollbar-track{
+    background:transparent;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     MOBILE MENU BUTTON
+========================================================= -->
+
+<button
+    class="mobile-menu"
+    id="mobileMenu"
+    type="button"
+    aria-label="Open navigation menu"
+    aria-expanded="false">
+
+    <i class="fas fa-bars"></i>
+
+</button>
+
+
+<!-- =========================================================
+     OVERLAY (used for the mobile sidebar drawer)
+========================================================= -->
+
+<div
+    class="overlay"
+    id="overlay">
+</div>
+
+
+<!-- =========================================================
+     SIDEBAR
+========================================================= -->
+
+<aside
+    class="sidebar"
+    id="sidebar">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="sidebar-header">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+
+                <i class="fas fa-building"></i>
+
+            </div>
+
+            <div class="brand-text">
+
+                <strong>
+                    CO-OPERATIVE ERP
+                </strong>
+
+                <span>
+                    Management System
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="collapse-btn"
+            id="collapseBtn"
+            type="button">
+
+             <i class="fa fa-chevron-circle-right" aria-hidden="true"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         SIDEBAR BODY
+    ====================================================== -->
+
+    <div class="sidebar-body">
+
+
+        <div class="section-title">
+            Main Menu
+        </div>
+
+
+        <ul class="menu">
+
+
+            <!-- DASHBOARD -->
+
+            <li class="menu-item">
+
+                <a
+                    href="ERP.html"
+                    class="menu-link"
+                    data-tooltip="Dashboard">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-home menu-icon"></i>
+
+                        <span class="menu-name">
+                            Dashboard
+                        </span>
+
+                    </div>
+
+                </a>
+
+            </li>
+
+
+            <!-- MEMBERS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Members">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-users menu-icon"></i>
+
+                        <span class="menu-name">
+                            Members
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="members.html"
+                           class="submenu-link">
+                            Member List
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            New Member
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="members_category.html"
+                           class="submenu-link">
+                            Member Category
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="members_transfer.html"
+                           class="submenu-link">
+                            Members Transfer
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Member Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- SAVINGS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Savings">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-piggy-bank menu-icon"></i>
+
+                        <span class="menu-name">
+                            Savings
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+                    <li>
+                        <a href="savings_types.html"
+                           class="submenu-link">
+                            Savings Types
+                        </a>
+                    </li>
+                     <li>
+                        <a href="savings_account_create.html"
+                           class="submenu-link">
+                            Savings Accounts Creates
+                        </a>
+                    </li>
+                    <li>
+                        <a href="saving_collection.html"
+                           class="submenu-link">
+                            Saving Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="deposit.html"
+                           class="submenu-link">
+                            Deposit
+                        </a>
+                    </li>
+
+
+                    <!-- WITHDRAW -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a
+                            href="#"
+                            class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Withdraw
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="withdrawal.html"
+                                   class="submenu-link">
+                                    New Withdrawal Apply
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="withdrawal.html"
+                                   class="submenu-link">
+                                    Withdraw Approval
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="withdrawal_list.html"
+                                   class="submenu-link">
+                                    Withdraw List
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <li>
+                        <a href="interest_setup.html"
+                           class="submenu-link">
+                            Interest
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Advancde Collection
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- LOANS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Loans">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-money-bill-wave menu-icon"></i>
+
+                        <span class="menu-name">
+                            Loans
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="lone.html"
+                           class="submenu-link">
+                            Loan Entry
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="lone-approval.html"
+                           class="submenu-link">
+                            Loan Approval
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="loan_disbursement.html"
+                           class="submenu-link">
+                            Loan Disbursement
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="lone_schedules.html"
+                           class="submenu-link">
+                            Loan Schedule
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="loan-closing.html"
+                           class="submenu-link">
+                            Loan Closing
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Loan Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- COLLECTION -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Collection">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-hand-holding-usd menu-icon"></i>
+
+                        <span class="menu-name">
+                            Collection
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="collection.html"
+                           class="submenu-link">
+                            Loan Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Saving Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="daily_collection.html"
+                           class="submenu-link">
+                            Daily Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="due-collection.html"
+                           class="submenu-link">
+                            Due Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="advance-collection.html"
+                           class="submenu-link">
+                            Advance Collection
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- ACCOUNTING -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Accounting">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-calculator menu-icon"></i>
+
+                        <span class="menu-name">
+                            Accounting
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+                       <li>
+                        <a href="acmodel/erp_accounts_module.html"class="submenu-link">Accounts Module</a>
+                    </li>
+                    <li>
+                        <a href="accounting.html"
+                           class="submenu-link">
+                            Voucher Entry
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Cash Book
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Bank Book
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            General Ledger
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Trial Balance
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Balance Sheet
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Income Statement
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- BRANCHES -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Branches">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-building menu-icon"></i>
+
+                        <span class="menu-name">
+                            Branches
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="branches_collection_management.html"
+                           class="submenu-link">
+                            Branch List
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Add Branch
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Branch Manager
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Branch Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- =================================================
+                 EMPLOYEES
+            ================================================= -->
+
+            <li class="menu-item has-submenu">
+
+                <a href="#"
+                   class="menu-link menu-toggle">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-user-tie menu-icon"></i>
+
+                        <span class="menu-name">
+                            Employees
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="emplayers.html"
+                           class="submenu-link">
+                            Employee List
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            New Employee
+                        </a>
+                    </li>
+
+
+
+
+               <!-- Attendance Menagement -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a href="#"
+                           class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Attendance Menagement
+                                </span>
+
+                            </div>
+                            <i class="fas fa-angle-down arrow"></i>
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="Leave_Apply.html"
+                                   class="submenu-link">
+
+                                    Manual Apply
+
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="attendance_full_mounth.html"
+                                   class="submenu-link">
+
+                                   Attendance List
+
+                                </a>
+                            </li>
+                            <li>
+                                <a href="duty_roster.html"
+                                   class="submenu-link">
+
+                                  Duty Roster
+
+                                </a>
+                            </li>
+                             <li>
+                                <a href="shift_management.html"
+                                   class="submenu-link">
+
+                                  Shift Menagement
+
+                                </a>
+                            </li>
+                             <li>
+                                <a href="leave.html"
+                                   class="submenu-link">
+
+                                  Leave Approval
+
+                                </a>
+                            </li>
+                        </ul>
+
+                    </li>
+                    <!-- Leave Menagement -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a href="#"
+                           class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Leave Menagement
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="leave_application.html"
+                                   class="submenu-link">
+
+                                    Leave Apply
+
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="leave_lsit.html"
+                                   class="submenu-link">
+
+                                   Leave List
+
+                                </a>
+                            </li>
+                            <li>
+                                <a href="leave.html"
+                                   class="submenu-link">
+
+                                   Leave Approval
+
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+                     <li>
+                        <a href="employeesalary.html"
+                           class="submenu-link">
+                            Salary
+                        </a>
+                    </li>
+                </ul>
+
+            </li>
+<!-- MY Approval -->
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="My Approval">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-check menu-icon"></i>
+
+                        <span class="menu-name">
+                            My Approval
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="sattings.html"
+                           class="submenu-link">
+                            Lone Approval
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Leave Approval
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Attendance Approval
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Withdrawal Approval
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- REPORTS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Reports">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-chart-line menu-icon"></i>
+
+                        <span class="menu-name">
+                            Reports
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="reports.html"
+                           class="submenu-link">
+                            Dashboard Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Member Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Saving Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Loan Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Collection Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- SMS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="SMS Service">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-envelope menu-icon"></i>
+
+                        <span class="menu-name">
+                            SMS Service
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Send SMS
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Bulk SMS
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            SMS History
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- NOTIFICATIONS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Notifications">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-bell menu-icon"></i>
+
+                        <span class="menu-name">
+                            Notifications
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            All Notifications
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Member Notice
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            System Alerts
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- SETTINGS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Settings">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-cogs menu-icon"></i>
+
+                        <span class="menu-name">
+                            Settings
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="sattings.html"
+                           class="submenu-link">
+                            General Settings
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Company Profile
+                        </a>
+                    </li>
+
+
+                    <!-- USER MANAGEMENT -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a
+                            href="#"
+                            class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    User Management
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="user.html"
+                                   class="submenu-link">
+                                    Add User
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="manageusers.html"
+                                   class="submenu-link">
+                                    Manage Users
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- MENU PRIVILEGE -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a
+                            href="#"
+                            class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Menu Privilege
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="addmenu.html"
+                                   class="submenu-link">
+                                    Add Menu
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="menu_privilege_list.html"
+                                   class="submenu-link">
+                                    Menu privileges List
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Role Permission
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Backup Database
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+        </ul>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUPPORT FOOTER
+    ====================================================== -->
+
+    <div class="sidebar-footer">
+
+        <div class="support-box">
+
+
+            <div class="support-avatar">
+
+                <i class="fas fa-headset"></i>
+
+            </div>
+
+
+            <div class="support-info">
+
+                <strong>
+                    Help Line
+                </strong>
+
+                <span>
+                    Need help? Contact support
+                </span>
+
+            </div>
+
+
+            <button
+                class="support-btn"
+                id="supportBtn"
+                type="button"
+                title="Open Support">
+
+                <i class="fas fa-arrow-right"></i>
+
+            </button>
+
+
+        </div>
+
+    </div>
+
+</aside>
+<!-- =========================================================
+     SUPPORT MODAL
+========================================================= -->
+
+<div
+    class="support-modal"
+    id="supportModal">
+
+
+    <div class="support-modal-card">
+
+
+        <button
+            class="support-close"
+            id="supportClose"
+            type="button">
+
+            <i class="fas fa-times"></i>
+
+        </button>
+
+
+        <div class="support-modal-icon">
+
+            <i class="fas fa-headset"></i>
+
+        </div>
+
+
+        <h3>
+            Support Help
+        </h3>
+
+
+        <p>
+            How can we help you today?
+        </p>
+
+
+        <div class="support-actions">
+
+
+            <!-- CALL -->
+
+            <a href="tel:+8801700000000">
+
+                <i class="fas fa-phone"></i>
+
+                <div>
+
+                    <strong>
+                        Call Support
+                    </strong>
+
+                    <span>
+                        +880 1700-000000
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- EMAIL -->
+
+            <a href="mailto:support@example.com">
+
+                <i class="fas fa-envelope"></i>
+
+                <div>
+
+                    <strong>
+                        Email Support
+                    </strong>
+
+                    <span>
+                        support@example.com
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- TICKET -->
+
+            <a href="#">
+
+                <i class="fas fa-ticket-alt"></i>
+
+                <div>
+
+                    <strong>
+                        Create Support Ticket
+                    </strong>
+
+                    <span>
+                        Submit a new support request
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- HELP CENTER -->
+
+            <a href="#">
+
+                <i class="fas fa-book"></i>
+
+                <div>
+
+                    <strong>
+                        Help Center
+                    </strong>
+
+                    <span>
+                        View ERP user guides
+                    </span>
+
+                </div>
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     PAGE CONTENT (sits to the right of the fixed sidebar)
+========================================================= -->
+<div class="main" id="mainContent">
+
+<!-- =========================
+     TOPBAR
+========================= -->
+<header class="topbar">
+
+    <div class="top-left">
+
+        <button class="icon-btn" id="menuBtn" title="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+    </div>
+
+    <div class="top-right">
+        <div class="top-icon">
+            <i class="fa-regular fa-sun"></i>
+        </div>
+
+        <div class="top-icon">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-badge">3</span>
+        </div>
+
+        <div class="user">
+
+            <img
+                class="user-img"
+                src="https://i.pravatar.cc/100?img=12"
+                alt="User">
+
+            <div class="user-info">
+                <div class="user-name">Anik Korraya</div>
+                <div class="user-role">Super Admin</div>
+            </div>
+
+            <i class="fa-solid fa-chevron-down"></i>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =========================
+     PAGE
+========================= -->
+<main class="page">
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+
+        <a href="#">
+            <i class="fa-solid fa-house"></i>
+        </a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="#">Accounts</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="#">Payment</a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>Payment Form</span>
+
+    </div>
+
+    <div class="page">
+
+        <!-- =========================
+             PAYMENT CARD
+        ========================= -->
+        <section class="card">
+
+            <div class="card-header">
+
+                <div class="title-icon">
+                    <i class="fa-solid fa-file-invoice"></i>
+                </div>
+
+                <h2 class="card-title">Payment</h2>
+
+                <button class="header-collapse">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+
+            </div>
+
+            <div class="payment-body">
+
+                <div class="form-grid">
+
+                    <!-- SUB LEDGER -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Sub Ledger Type
+                        </label>
+
+                        <div class="select-wrap">
+
+                            <select class="form-control">
+                                <option>Sundry Supplier - ST00009</option>
+                                <option>Customer - CT00001</option>
+                                <option>Employee - EM00001</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- VOUCHER -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Voucher Type
+                        </label>
+
+                        <div class="select-wrap">
+
+                            <select class="form-control">
+                                <option>11 - Payment Voucher</option>
+                                <option>12 - Receipt Voucher</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- BANK -->
+                    <div class="form-group">
+
+                        <label class="form-label">Bank</label>
+
+                        <div class="select-wrap">
+
+                            <select class="form-control">
+                                <option>City Bank - 104302</option>
+                                <option>DBBL - 104303</option>
+                                <option>Brac Bank - 104304</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- BANK AMOUNT -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Bank Amount
+                        </label>
+
+                        <div class="amount-box">
+
+                            <span class="currency">৳</span>
+
+                            <input
+                                type="number"
+                                id="bankAmount"
+                                class="form-control payment-amount"
+                                value="0"
+                                min="0">
+
+                            <div class="spinner">
+                                <button type="button" onclick="increase('bankAmount')">
+                                    <i class="fa-solid fa-chevron-up"></i>
+                                </button>
+
+                                <button type="button" onclick="decrease('bankAmount')">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- SELECT NAME -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Select Name
+                        </label>
+
+                        <div class="select-wrap">
+
+                            <select class="form-control">
+                                <option>
+                                    Merging Group of Industries - SD00002
+                                </option>
+                                <option>
+                                    ABC Industries - SD00003
+                                </option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DATE -->
+                    <div class="form-group">
+
+                        <label class="form-label">Date</label>
+
+                        <input
+                            type="date"
+                            class="form-control"
+                            value="2026-08-09">
+
+                    </div>
+
+                    <!-- MBANKING -->
+                    <div class="form-group">
+
+                        <label class="form-label">MBanking</label>
+
+                        <div class="select-wrap">
+
+                            <select class="form-control">
+                                <option value="">Select MBanking</option>
+                                <option>bKash</option>
+                                <option>Nagad</option>
+                                <option>Rocket</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- MBANK AMOUNT -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            MBank Amount
+                        </label>
+
+                        <div class="amount-box">
+
+                            <span class="currency">৳</span>
+
+                            <input
+                                type="number"
+                                id="mbankAmount"
+                                class="form-control payment-amount"
+                                value="0"
+                                min="0">
+
+                            <div class="spinner">
+                                <button type="button" onclick="increase('mbankAmount')">
+                                    <i class="fa-solid fa-chevron-up"></i>
+                                </button>
+
+                                <button type="button" onclick="decrease('mbankAmount')">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DUE -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Due Amount
+                        </label>
+
+                        <div class="amount-box">
+
+                            <span class="currency">৳</span>
+
+                            <input
+                                type="number"
+                                id="dueAmount"
+                                class="form-control disabled-input"
+                                value="751545"
+                                readonly>
+
+                        </div>
+
+                    </div>
+
+                    <!-- REMARKS -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Remarks
+                        </label>
+
+                        <input
+                            type="text"
+                            id="remarks"
+                            class="form-control"
+                            placeholder="">
+
+                    </div>
+
+                    <!-- CASH -->
+                    <div class="form-group">
+
+                        <label class="form-label">Cash</label>
+
+                        <div class="select-wrap">
+
+                            <select class="form-control">
+                                <option>Cash</option>
+                                <option>Petty Cash</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CASH AMOUNT -->
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Cash Amount
+                        </label>
+
+                        <div class="amount-box">
+
+                            <span class="currency">৳</span>
+
+                            <input
+                                type="number"
+                                id="cashAmount"
+                                class="form-control payment-amount"
+                                value="0"
+                                min="0">
+
+                            <div class="spinner">
+                                <button type="button" onclick="increase('cashAmount')">
+                                    <i class="fa-solid fa-chevron-up"></i>
+                                </button>
+
+                                <button type="button" onclick="decrease('cashAmount')">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button
+                        type="button"
+                        class="btn btn-reset"
+                        onclick="resetPayment()">
+
+                        <i class="fa-solid fa-rotate-right"></i>
+                        Reset
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-proceed"
+                        onclick="proceedPayment()">
+
+                        <i class="fa-regular fa-circle-check"></i>
+                        Proceed
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             DUE INVOICES
+        ========================= -->
+        <section class="card">
+
+            <div class="card-header">
+
+                <div class="title-icon">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+
+                <h2 class="card-title">
+                    Due Invoices
+                </h2>
+
+                <button class="header-collapse">
+                    <i class="fa-solid fa-table-list"></i>
+                </button>
+
+            </div>
+
+            <div class="invoice-body">
+
+                <div class="invoice-top">
+
+                    <!-- SEARCH -->
+                    <div class="search-box">
+
+                        <input
+                            type="text"
+                            id="invoiceSearch"
+                            placeholder="Search...">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                    </div>
+
+                    <!-- SUMMARY -->
+                    <div class="summary">
+
+                        <div class="summary-line">
+                            Total Pay Amount :
+                            <span>৳ <b id="totalPay">0</b></span>
+                        </div>
+
+                        <div class="summary-line due">
+                            Due Amount After Payment :
+                            <span>৳ <b id="remainingDue">751545</b></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-wrap">
+
+                    <table class="invoice-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Code</th>
+                                <th>Payable Amount</th>
+                                <th>Paid Amount</th>
+                                <th>Due Amount</th>
+                                <th>Pay Amount</th>
+                                <th>Amount (Bank/Cash)</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="invoiceBody">
+
+                            <tr>
+                                <td>20/06/2026</td>
+                                <td>PI2025062000002</td>
+                                <td>৳ 115</td>
+                                <td>৳ 70</td>
+                                <td>৳ 45</td>
+
+                                <td>
+                                    <div class="pay-input-wrap">
+                                        <span class="currency">৳</span>
+
+                                        <input
+                                            class="pay-input row-payment"
+                                            type="number"
+                                            min="0"
+                                            value="0">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <input
+                                        class="amount-bank"
+                                        type="number"
+                                        min="0">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>24/06/2026</td>
+                                <td>PI2025062400001</td>
+                                <td>৳ 2500</td>
+                                <td>৳ 1200</td>
+                                <td>৳ 1300</td>
+
+                                <td>
+                                    <div class="pay-input-wrap">
+                                        <span class="currency">৳</span>
+
+                                        <input
+                                            class="pay-input row-payment"
+                                            type="number"
+                                            min="0"
+                                            value="0">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <input
+                                        class="amount-bank"
+                                        type="number"
+                                        min="0">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>04/07/2026</td>
+                                <td>PI2025070400001</td>
+                                <td>৳ 182500</td>
+                                <td>৳ 20000</td>
+                                <td>৳ 162500</td>
+
+                                <td>
+                                    <div class="pay-input-wrap">
+                                        <span class="currency">৳</span>
+
+                                        <input
+                                            class="pay-input row-payment"
+                                            type="number"
+                                            min="0"
+                                            value="0">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <input
+                                        class="amount-bank"
+                                        type="number"
+                                        min="0">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>16/07/2026</td>
+                                <td>PI2025071600001</td>
+                                <td>৳ 592500</td>
+                                <td>৳ 6500</td>
+                                <td>৳ 586000</td>
+
+                                <td>
+                                    <div class="pay-input-wrap">
+                                        <span class="currency">৳</span>
+
+                                        <input
+                                            class="pay-input row-payment"
+                                            type="number"
+                                            min="0"
+                                            value="0">
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <input
+                                        class="amount-bank"
+                                        type="number"
+                                        min="0">
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- FOOTER -->
+                <div class="table-footer">
+
+                    <div class="entries">
+
+                        <span>Show</span>
+
+                        <select>
+                            <option>10</option>
+                            <option>25</option>
+                            <option>50</option>
+                        </select>
+
+                        <span>entries</span>
+
+                        <span style="margin-left:15px;">
+                            Showing 1 to 4 of 4 entries
+                        </span>
+
+                    </div>
+
+
+                    <div class="pagination">
+
+                        <button class="page-btn">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+
+                        <button class="page-btn">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+
+                        <button class="page-btn active">1</button>
+
+                        <button class="page-btn">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <button class="page-btn">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+</div>
+
+<script>
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const body =
+    document.body;
+
+const sidebar =
+    document.getElementById(
+        "sidebar"
+    );
+
+const collapseBtn =
+    document.getElementById(
+        "collapseBtn"
+    );
+
+const menuBtn =
+    document.getElementById(
+        "menuBtn"
+    );
+
+const mobileMenu =
+    document.getElementById(
+        "mobileMenu"
+    );
+
+const overlay =
+    document.getElementById(
+        "overlay"
+    );
+
+const supportBtn =
+    document.getElementById(
+        "supportBtn"
+    );
+
+const supportModal =
+    document.getElementById(
+        "supportModal"
+    );
+
+const supportClose =
+    document.getElementById(
+        "supportClose"
+    );
+
+
+/* =========================================================
+   SUBMENU TOGGLE
+========================================================= */
+
+document
+.querySelectorAll(
+    ".menu-toggle"
+)
+.forEach(
+    function(toggle) {
+
+        toggle.addEventListener(
+            "click",
+            function(e) {
+
+                e.preventDefault();
+
+                e.stopPropagation();
+
+
+                const currentItem =
+                    this.closest(
+                        ".menu-item"
+                    );
+
+
+                if (!currentItem)
+                    return;
+
+
+                const parent =
+                    currentItem.parentElement;
+
+
+                const isOpen =
+                    currentItem
+                    .classList
+                    .contains(
+                        "active"
+                    );
+
+
+                /* CLOSE SIBLING MENUS */
+
+                parent
+                .querySelectorAll(
+                    ":scope > .menu-item.has-submenu"
+                )
+                .forEach(
+                    function(item) {
+
+                        if (
+                            item !==
+                            currentItem
+                        ) {
+
+                            item
+                            .classList
+                            .remove(
+                                "active"
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                /* TOGGLE CURRENT */
+
+                currentItem
+                .classList
+                .toggle(
+                    "active",
+                    !isOpen
+                );
+
+            }
+        );
+
+    }
+);
+
+
+/* =========================================================
+   SUBMENU ACTIVE
+========================================================= */
+
+document
+.querySelectorAll(
+    ".submenu-link"
+)
+.forEach(
+    function(link) {
+
+        link.addEventListener(
+            "click",
+            function() {
+
+
+                document
+                .querySelectorAll(
+                    ".submenu-link.active"
+                )
+                .forEach(
+                    function(item) {
+
+                        item
+                        .classList
+                        .remove(
+                            "active"
+                        );
+
+                    }
+                );
+
+
+                this
+                .classList
+                .add(
+                    "active"
+                );
+
+
+                /* OPEN PARENT MENUS */
+
+                let parent =
+                    this.closest(
+                        ".menu-item"
+                    );
+
+
+                while(parent) {
+
+                    parent
+                    .classList
+                    .add(
+                        "active"
+                    );
+
+                    parent =
+                        parent
+                        .parentElement
+                        ?.closest(
+                            ".menu-item"
+                        );
+
+                }
+
+
+                /* CLOSE MOBILE MENU */
+
+                if (
+                    window.innerWidth <=
+                    768
+                ) {
+
+                    closeMobileMenu();
+
+                }
+
+            }
+        );
+
+    }
+);
+
+
+/* =========================================================
+   SIDEBAR TOGGLE (shared by the desktop collapse button and
+   the topbar menu button; falls back to the mobile drawer
+   when the viewport is narrow)
+========================================================= */
+
+function toggleSidebar() {
+
+    if (window.innerWidth <= 768) {
+
+        if (sidebar.classList.contains("mobile-open")) {
+
+            closeMobileMenu();
+
+        } else {
+
+            openMobileMenu();
+
+        }
+
+        return;
+
+    }
+
+    const collapsed =
+        body
+        .classList
+        .toggle(
+            "sidebar-collapsed"
+        );
+
+    /* CLOSE OPEN MENUS */
+
+    if (collapsed) {
+
+        document
+        .querySelectorAll(
+            ".menu-item.active"
+        )
+        .forEach(
+            function(item) {
+
+                item
+                .classList
+                .remove(
+                    "active"
+                );
+
+            }
+        );
+
+    }
+
+}
+
+
+collapseBtn
+.addEventListener(
+    "click",
+    toggleSidebar
+);
+
+
+menuBtn
+.addEventListener(
+    "click",
+    toggleSidebar
+);
+
+
+/* =========================================================
+   OPEN MOBILE
+========================================================= */
+
+function openMobileMenu() {
+
+    sidebar
+    .classList
+    .add(
+        "mobile-open"
+    );
+
+    body
+    .classList
+    .add(
+        "menu-open"
+    );
+
+    overlay
+    .classList
+    .add(
+        "show"
+    );
+
+
+    mobileMenu
+    .innerHTML =
+        '<i class="fas fa-times"></i>';
+
+    mobileMenu
+    .setAttribute(
+        "aria-expanded",
+        "true"
+    );
+
+}
+
+
+/* =========================================================
+   CLOSE MOBILE
+========================================================= */
+
+function closeMobileMenu() {
+
+    sidebar
+    .classList
+    .remove(
+        "mobile-open"
+    );
+
+    body
+    .classList
+    .remove(
+        "menu-open"
+    );
+
+    overlay
+    .classList
+    .remove(
+        "show"
+    );
+
+
+    mobileMenu
+    .innerHTML =
+        '<i class="fas fa-bars"></i>';
+
+    mobileMenu
+    .setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+}
+
+
+/* =========================================================
+   MOBILE BUTTON
+========================================================= */
+
+mobileMenu
+.addEventListener(
+    "click",
+    function() {
+
+
+        if (
+            sidebar
+            .classList
+            .contains(
+                "mobile-open"
+            )
+        ) {
+
+            closeMobileMenu();
+
+        } else {
+
+            openMobileMenu();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   OVERLAY
+========================================================= */
+
+overlay
+.addEventListener(
+    "click",
+    function() {
+
+        closeMobileMenu();
+
+    }
+);
+
+
+/* =========================================================
+   ESCAPE KEY
+========================================================= */
+
+document
+.addEventListener(
+    "keydown",
+    function(e) {
+
+
+        if (
+            e.key ===
+            "Escape"
+        ) {
+
+            closeMobileMenu();
+
+            closeSupportModal();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   SUPPORT MODAL OPEN
+========================================================= */
+
+supportBtn
+.addEventListener(
+    "click",
+    function(e) {
+
+        e.stopPropagation();
+
+        supportModal
+        .classList
+        .add(
+            "show"
+        );
+
+    }
+);
+
+
+/* =========================================================
+   SUPPORT MODAL CLOSE
+========================================================= */
+
+function closeSupportModal() {
+
+    supportModal
+    .classList
+    .remove(
+        "show"
+    );
+
+}
+
+
+supportClose
+.addEventListener(
+    "click",
+    function() {
+
+        closeSupportModal();
+
+    }
+);
+
+
+/* =========================================================
+   CLOSE MODAL OUTSIDE
+========================================================= */
+
+supportModal
+.addEventListener(
+    "click",
+    function(e) {
+
+        if (
+            e.target ===
+            supportModal
+        ) {
+
+            closeSupportModal();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   RESPONSIVE RESIZE
+========================================================= */
+
+let resizeTimer;
+
+
+window.addEventListener(
+    "resize",
+    function() {
+
+
+        clearTimeout(
+            resizeTimer
+        );
+
+
+        resizeTimer =
+            setTimeout(
+                function() {
+
+
+                    if (
+                        window.innerWidth >
+                        768
+                    ) {
+
+                        closeMobileMenu();
+
+                    }
+
+
+                    if (
+                        window.innerWidth <=
+                        768
+                    ) {
+
+                        body
+                        .classList
+                        .remove(
+                            "sidebar-collapsed"
+                        );
+
+                    }
+
+
+                },
+                150
+            );
+
+    }
+);
+
+
+/* =========================================================
+   AUTO TOOLTIP
+========================================================= */
+
+document
+.querySelectorAll(
+    ".menu-link"
+)
+.forEach(
+    function(link) {
+
+
+        const name =
+            link
+            .querySelector(
+                ".menu-name"
+            );
+
+
+        if (
+            name &&
+            !link
+            .hasAttribute(
+                "data-tooltip"
+            )
+        ) {
+
+            link
+            .setAttribute(
+                "data-tooltip",
+                name
+                .textContent
+                .trim()
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================
+   AMOUNT SPINNER
+========================= */
+
+function increase(id){
+
+    const input = document.getElementById(id);
+
+    input.value = Number(input.value || 0) + 1;
+
+    calculatePayment();
+
+}
+
+function decrease(id){
+
+    const input = document.getElementById(id);
+
+    let value = Number(input.value || 0);
+
+    value = Math.max(0, value - 1);
+
+    input.value = value;
+
+    calculatePayment();
+
+}
+
+
+/* =========================
+   PAYMENT CALCULATION
+========================= */
+
+const dueAmount = 751545;
+
+function calculatePayment(){
+
+    let total = 0;
+
+    document.querySelectorAll(".row-payment").forEach(input => {
+
+        total += Number(input.value || 0);
+
+    });
+
+    total += Number(
+        document.getElementById("bankAmount").value || 0
+    );
+
+    total += Number(
+        document.getElementById("mbankAmount").value || 0
+    );
+
+    total += Number(
+        document.getElementById("cashAmount").value || 0
+    );
+
+    document.getElementById("totalPay").textContent =
+        total.toLocaleString();
+
+    let remaining = Math.max(0, dueAmount - total);
+
+    document.getElementById("remainingDue").textContent =
+        remaining.toLocaleString();
+
+}
+
+
+/* =========================
+   PAYMENT INPUT EVENTS
+========================= */
+
+document.querySelectorAll(".payment-amount").forEach(input => {
+
+    input.addEventListener("input", calculatePayment);
+
+});
+
+document.querySelectorAll(".row-payment").forEach(input => {
+
+    input.addEventListener("input", calculatePayment);
+
+});
+
+
+/* =========================
+   SEARCH INVOICE
+========================= */
+
+document.getElementById("invoiceSearch")
+.addEventListener("input", function(){
+
+    const search = this.value.toLowerCase();
+
+    document.querySelectorAll("#invoiceBody tr")
+    .forEach(row => {
+
+        const text = row.textContent.toLowerCase();
+
+        row.style.display =
+            text.includes(search) ? "" : "none";
+
+    });
+
+});
+
+
+/* =========================
+   RESET PAYMENT
+========================= */
+
+function resetPayment(){
+
+    document.querySelectorAll(
+        ".payment-amount, .row-payment, .amount-bank"
+    ).forEach(input => {
+
+        input.value = 0;
+
+    });
+
+    document.getElementById("remarks").value = "";
+
+    document.getElementById("totalPay").textContent = "0";
+
+    document.getElementById("remainingDue").textContent =
+        dueAmount.toLocaleString();
+
+}
+
+
+/* =========================
+   PROCEED
+========================= */
+
+function proceedPayment(){
+
+    const total =
+        Number(document.getElementById("totalPay").textContent.replace(/,/g,""));
+
+    if(total <= 0){
+
+        alert("Please enter a payment amount.");
+
+        return;
+
+    }
+
+    if(total > dueAmount){
+
+        alert("Payment amount cannot be greater than due amount.");
+
+        return;
+
+    }
+
+    alert(
+        "Payment processed successfully.\n\n" +
+        "Total Payment: ৳ " +
+        total.toLocaleString()
+    );
+
+}
+
+
+/* =========================
+   INITIAL CALCULATION
+========================= */
+
+calculatePayment();
+
+</script>
+
+</body>
+</html>

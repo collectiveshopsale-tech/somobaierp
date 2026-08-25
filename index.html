@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Co-Operative ERP Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* =====================================================
+   GLOBAL
+===================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+html,
+body{
+    width:100%;
+    min-height:100%;
+}
+
+body{
+    min-height:100vh;
+    background:#f1f5f9;
+    color:#1f2937;
+}
+
+
+/* =====================================================
+   LOGIN PAGE
+===================================================== */
+
+#loginPage{
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    overflow:hidden;
+
+    background:
+    linear-gradient(
+        135deg,
+        #0f172a,
+        #1e3a8a,
+        #2563eb
+    );
+}
+
+
+/* =====================================================
+   BACKGROUND
+===================================================== */
+
+.background{
+    position:absolute;
+    width:100%;
+    height:100%;
+
+    background:
+    url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1600")
+    center/cover;
+
+    filter:blur(5px);
+    transform:scale(1.08);
+    z-index:0;
+}
+
+
+/* =====================================================
+   OVERLAY
+===================================================== */
+
+.overlay{
+    position:absolute;
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,.60);
+    z-index:1;
+}
+
+
+/* =====================================================
+   LOGIN BOX
+===================================================== */
+
+.login-box{
+    position:relative;
+    z-index:2;
+
+    width:430px;
+    max-width:95%;
+
+    background:#fff;
+    border-radius:18px;
+    padding:40px;
+
+    box-shadow:
+    0 20px 50px rgba(0,0,0,.35);
+
+    animation:loginBox .5s ease;
+}
+
+@keyframes loginBox{
+
+    from{
+        opacity:0;
+        transform:translateY(25px) scale(.98);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+
+}
+
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.logo{
+    width:70px;
+    height:70px;
+
+    background:#2563eb;
+    border-radius:15px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:30px;
+    color:#fff;
+
+    margin:0 auto 20px;
+
+    box-shadow:
+    0 8px 20px rgba(37,99,235,.30);
+}
+
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.login-box h2{
+    text-align:center;
+    margin-bottom:8px;
+    color:#1f2937;
+}
+
+
+/* =====================================================
+   SUBTITLE
+===================================================== */
+
+.subtitle{
+    text-align:center;
+    font-size:14px;
+    color:#6b7280;
+    margin-bottom:30px;
+}
+
+
+/* =====================================================
+   INPUT
+===================================================== */
+
+.input-group{
+    margin-bottom:20px;
+}
+
+.input-group label{
+    display:block;
+    font-size:14px;
+    margin-bottom:6px;
+    font-weight:600;
+    color:#374151;
+}
+
+.input-group input{
+    width:100%;
+    padding:13px 15px;
+
+    border:1px solid #d1d5db;
+    border-radius:10px;
+
+    font-size:15px;
+    outline:none;
+
+    transition:.3s;
+}
+
+.input-group input:focus{
+    border-color:#2563eb;
+
+    box-shadow:
+    0 0 10px rgba(37,99,235,.25);
+}
+
+
+/* =====================================================
+   PASSWORD
+===================================================== */
+
+.password-box{
+    position:relative;
+}
+
+.password-box input{
+    padding-right:50px;
+}
+
+.password-box span{
+    position:absolute;
+
+    right:15px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    cursor:pointer;
+    font-size:20px;
+
+    user-select:none;
+}
+
+
+/* =====================================================
+   OPTIONS
+===================================================== */
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-bottom:20px;
+    font-size:14px;
+}
+
+.options label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+
+    cursor:pointer;
+}
+
+.options a{
+    text-decoration:none;
+    color:#2563eb;
+    font-weight:600;
+}
+
+
+/* =====================================================
+   LOGIN BUTTON
+===================================================== */
+
+.login-btn{
+    width:100%;
+    padding:14px;
+
+    background:#2563eb;
+    border:none;
+
+    color:#fff;
+
+    font-size:16px;
+    font-weight:600;
+
+    border-radius:10px;
+
+    cursor:pointer;
+    transition:.3s;
+}
+
+.login-btn:hover{
+    background:#1d4ed8;
+    transform:translateY(-1px);
+}
+
+.login-btn:active{
+    transform:translateY(0);
+}
+
+.login-btn:disabled{
+    opacity:.7;
+    cursor:not-allowed;
+}
+
+
+/* =====================================================
+   LOGIN ERROR
+===================================================== */
+
+.login-error{
+    display:none;
+
+    background:#fee2e2;
+    color:#b91c1c;
+
+    padding:10px;
+
+    border-radius:8px;
+
+    font-size:13px;
+
+    margin-bottom:15px;
+
+    text-align:center;
+}
+
+
+/* =====================================================
+   SUCCESS MESSAGE
+===================================================== */
+
+.login-success{
+    display:none;
+
+    background:#dcfce7;
+    color:#166534;
+
+    padding:10px;
+
+    border-radius:8px;
+
+    font-size:13px;
+
+    margin-bottom:15px;
+
+    text-align:center;
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.footer{
+    text-align:center;
+
+    margin-top:20px;
+
+    font-size:14px;
+}
+
+.footer a{
+    text-decoration:none;
+    color:#2563eb;
+    font-weight:600;
+}
+
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.loading{
+    display:none;
+
+    text-align:center;
+
+    color:#2563eb;
+
+    font-size:13px;
+
+    margin-top:12px;
+}
+
+
+/* =====================================================
+   SECURITY NOTICE
+===================================================== */
+
+.security-notice{
+    text-align:center;
+
+    margin-top:18px;
+
+    font-size:11px;
+
+    color:#9ca3af;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media(max-width:600px){
+
+    .login-box{
+        width:95%;
+        padding:25px;
+    }
+
+    .options{
+        gap:10px;
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     LOGIN PAGE
+===================================================== -->
+
+<section id="loginPage">
+
+
+    <!-- Background -->
+
+    <div class="background"></div>
+
+
+    <!-- Dark Overlay -->
+
+    <div class="overlay"></div>
+
+
+    <!-- Login Box -->
+
+    <div class="login-box">
+
+
+        <!-- Logo -->
+
+        <div class="logo">
+            🏦
+        </div>
+
+
+        <!-- Title -->
+
+        <h2>
+            Co-Operative ERP
+        </h2>
+
+
+        <!-- Subtitle -->
+
+        <p class="subtitle">
+            Secure Login Portal
+        </p>
+
+
+        <!-- Error Message -->
+
+        <div
+            class="login-error"
+            id="loginError">
+
+            Invalid Email or Password
+
+        </div>
+
+
+        <!-- Success Message -->
+
+        <div
+            class="login-success"
+            id="loginSuccess">
+
+            Login successful. Opening ERP...
+
+        </div>
+
+
+        <!-- Email -->
+
+        <div class="input-group">
+
+            <label>
+                Email
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="admin@erp.com"
+                autocomplete="username">
+
+        </div>
+
+
+        <!-- Password -->
+
+        <div class="input-group">
+
+            <label>
+                Password
+            </label>
+
+            <div class="password-box">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter Password"
+                    autocomplete="current-password">
+
+                <span
+                    id="toggleIcon"
+                    onclick="togglePassword()">
+
+                    👁
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Options -->
+
+        <div class="options">
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    id="rememberMe">
+
+                Remember Me
+
+            </label>
+
+
+            <a
+                href="javascript:void(0)"
+                onclick="forgotPassword()">
+
+                Forgot Password?
+
+            </a>
+
+        </div>
+
+
+        <!-- Login Button -->
+
+        <button
+            class="login-btn"
+            id="loginButton"
+            onclick="login()">
+
+            LOGIN
+
+        </button>
+
+
+        <!-- Loading -->
+
+        <div
+            class="loading"
+            id="loadingMessage">
+
+            Logging in... Please wait
+
+        </div>
+
+
+        <!-- Register -->
+
+        <div class="footer">
+
+            Don't have an account?
+
+            <a
+                href="javascript:void(0)"
+                onclick="registerAccount()">
+
+                Register
+
+            </a>
+
+        </div>
+
+
+        <!-- Security -->
+
+        <div class="security-notice">
+
+            🔒 Your session is protected
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+
+<script>
+
+/* =====================================================
+   LOGIN SYSTEM
+===================================================== */
+
+
+/* =====================================================
+   DEMO LOGIN CREDENTIALS
+===================================================== */
+
+const DEMO_EMAIL = "admin@erp.com";
+
+const DEMO_PASSWORD = "123456";
+
+
+/* =====================================================
+   PAGE LOAD
+===================================================== */
+
+window.addEventListener(
+    "DOMContentLoaded",
+    function(){
+
+        /*
+         * IMPORTANT:
+         * Do NOT automatically open ERP here.
+         *
+         * After logout, the user must stay
+         * on the login page.
+         *
+         * The ERP page itself will check
+         * whether the user is logged in.
+         */
+
+
+        /* ==========================================
+           CHECK LOGOUT STATUS
+        ========================================== */
+
+        if(
+            sessionStorage.getItem("erpLoggedOut")
+            === "true"
+        ){
+
+            sessionStorage.removeItem(
+                "erpLoggedIn"
+            );
+
+            sessionStorage.removeItem(
+                "erpUserEmail"
+            );
+
+            sessionStorage.removeItem(
+                "erpLoggedOut"
+            );
+
+        }
+
+
+        /* ==========================================
+           REMEMBER ME
+        ========================================== */
+
+        const remember =
+            localStorage.getItem(
+                "erpRemember"
+            );
+
+
+        const savedEmail =
+            localStorage.getItem(
+                "erpUserEmail"
+            );
+
+
+        if(
+            remember === "true" &&
+            savedEmail
+        ){
+
+            document.getElementById(
+                "email"
+            ).value = savedEmail;
+
+
+            document.getElementById(
+                "rememberMe"
+            ).checked = true;
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   LOGIN FUNCTION
+===================================================== */
+
+function login(){
+
+
+    /* ==========================================
+       GET EMAIL
+    ========================================== */
+
+    const email =
+        document
+        .getElementById("email")
+        .value
+        .trim();
+
+
+    /* ==========================================
+       GET PASSWORD
+    ========================================== */
+
+    const password =
+        document
+        .getElementById("password")
+        .value;
+
+
+    /* ==========================================
+       GET ELEMENTS
+    ========================================== */
+
+    const loginError =
+        document.getElementById(
+            "loginError"
+        );
+
+
+    const loginSuccess =
+        document.getElementById(
+            "loginSuccess"
+        );
+
+
+    const loginButton =
+        document.getElementById(
+            "loginButton"
+        );
+
+
+    const loadingMessage =
+        document.getElementById(
+            "loadingMessage"
+        );
+
+
+    /* ==========================================
+       HIDE OLD MESSAGES
+    ========================================== */
+
+    loginError.style.display =
+        "none";
+
+    loginSuccess.style.display =
+        "none";
+
+
+    /* ==========================================
+       EMPTY VALIDATION
+    ========================================== */
+
+    if(
+        email === "" ||
+        password === ""
+    ){
+
+        loginError.innerText =
+            "Please enter Email and Password";
+
+        loginError.style.display =
+            "block";
+
+        return;
+
+    }
+
+
+    /* ==========================================
+       LOGIN VALIDATION
+    ========================================== */
+
+    if(
+        email === DEMO_EMAIL &&
+        password === DEMO_PASSWORD
+    ){
+
+
+        /* ======================================
+           CLEAR LOGOUT FLAG
+        ====================================== */
+
+        sessionStorage.removeItem(
+            "erpLoggedOut"
+        );
+
+
+        /* ======================================
+           CREATE LOGIN SESSION
+        ====================================== */
+
+        sessionStorage.setItem(
+            "erpLoggedIn",
+            "true"
+        );
+
+
+        sessionStorage.setItem(
+            "erpUserEmail",
+            email
+        );
+
+
+        /* ======================================
+           REMEMBER ME
+        ====================================== */
+
+        const rememberMe =
+            document
+            .getElementById(
+                "rememberMe"
+            )
+            .checked;
+
+
+        if(rememberMe){
+
+            localStorage.setItem(
+                "erpRemember",
+                "true"
+            );
+
+
+            localStorage.setItem(
+                "erpUserEmail",
+                email
+            );
+
+        }else{
+
+            localStorage.removeItem(
+                "erpRemember"
+            );
+
+
+            localStorage.removeItem(
+                "erpUserEmail"
+            );
+
+        }
+
+
+        /* ======================================
+           SHOW SUCCESS
+        ====================================== */
+
+        loginSuccess.style.display =
+            "block";
+
+
+        loginButton.disabled =
+            true;
+
+
+        loginButton.innerText =
+            "LOGIN...";
+
+
+        loadingMessage.style.display =
+            "block";
+
+
+        /* ======================================
+           OPEN ERP
+           
+           replace() is used instead of
+           href so the login page is not
+           kept as a normal history entry.
+        ====================================== */
+
+        setTimeout(
+            function(){
+
+                window.location.replace(
+                    "ERP.html"
+                );
+
+            },
+            500
+        );
+
+
+    }else{
+
+
+        /* ======================================
+           WRONG LOGIN
+        ====================================== */
+
+        loginError.innerText =
+            "Invalid Email or Password";
+
+
+        loginError.style.display =
+            "block";
+
+
+        /* Clear Password */
+
+        document
+        .getElementById(
+            "password"
+        )
+        .value = "";
+
+    }
+
+}
+
+
+/* =====================================================
+   TOGGLE PASSWORD
+===================================================== */
+
+function togglePassword(){
+
+
+    const password =
+        document
+        .getElementById(
+            "password"
+        );
+
+
+    const toggleIcon =
+        document
+        .getElementById(
+            "toggleIcon"
+        );
+
+
+    if(
+        password.type ===
+        "password"
+    ){
+
+        password.type =
+            "text";
+
+
+        toggleIcon.innerText =
+            "🙈";
+
+    }else{
+
+        password.type =
+            "password";
+
+
+        toggleIcon.innerText =
+            "👁";
+
+    }
+
+}
+
+
+/* =====================================================
+   ENTER KEY LOGIN
+===================================================== */
+
+document.addEventListener(
+    "keydown",
+    function(event){
+
+        if(
+            event.key === "Enter"
+        ){
+
+            login();
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   FORGOT PASSWORD
+===================================================== */
+
+function forgotPassword(){
+
+    alert(
+        "Password recovery page will open here."
+    );
+
+}
+
+
+/* =====================================================
+   REGISTER
+===================================================== */
+
+function registerAccount(){
+
+    alert(
+        "Registration page will open here."
+    );
+
+}
+
+
+/* =====================================================
+   PREVENT BROWSER BACK CACHE
+===================================================== */
+
+window.addEventListener(
+    "pageshow",
+    function(event){
+
+        if(
+            event.persisted
+        ){
+
+            window.location.reload();
+
+        }
+
+    }
+);
+
+</script>
+
+
+</body>
+</html>

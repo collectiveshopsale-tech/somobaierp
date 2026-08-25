@@ -1,0 +1,3966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cooperative ERP - Bulk SMS</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+/* =========================================================
+   GLOBAL RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+a {
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   VARIABLES
+   (sidebar-specific colors are kept separate from the page's
+   own palette so the two don't clash — the previous version
+   had two different --text / --muted / --primary definitions
+   fighting each other, which was making body text render in
+   the sidebar's pale gray color instead of dark text)
+========================================================= */
+
+:root {
+
+    --sidebar-width: 280px;
+    --sidebar-collapsed-width: 76px;
+    --mobile-sidebar-width: min(280px, 88vw);
+
+    --primary: #2563eb;
+    --primary2: #6d5dfc;
+    --primary-dark: #1d4ed8;
+
+    --sidebar-bg: #111827;
+    --sidebar-hover: #1f2937;
+    --sidebar-border: #263244;
+    --sidebar-text: #cbd5e1;
+    --sidebar-muted: #94a3b8;
+
+    --text: #1f2937;
+    --muted: #667085;
+    --border: #e5e7eb;
+    --bg: #f6f7fb;
+    --white: #fff;
+    --green: #16a34a;
+    --orange: #f59e0b;
+    --red: #dc2626;
+
+    --transition: 0.3s ease;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    overflow-x: hidden;
+}
+
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+
+/* =========================================================
+   MOBILE MENU BUTTON
+========================================================= */
+
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    left: calc(14px + env(safe-area-inset-left));
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 1100;
+    font-size: 18px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, .30);
+    transition: .2s ease;
+}
+
+.mobile-menu:hover {
+    background: var(--primary-dark);
+}
+
+.mobile-menu:active {
+    transform: scale(.95);
+}
+
+
+/* =========================================================
+   OVERLAY (mobile sidebar drawer backdrop)
+========================================================= */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    background: rgba(15, 23, 42, .65);
+    z-index: 950;
+    opacity: 0;
+    backdrop-filter: blur(2px);
+    transition: opacity .3s ease;
+}
+
+.overlay.show {
+    display: block;
+    opacity: 1;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar-bg);
+    color: #fff;
+    z-index: 1000;
+    overflow: hidden;
+    box-shadow: 5px 0 25px rgba(0,0,0,.08);
+    transition: width var(--transition), transform var(--transition);
+}
+
+.sidebar-header {
+    height: 72px;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    padding-top: env(safe-area-inset-top);
+    border-bottom: 1px solid var(--sidebar-border);
+    flex-shrink: 0;
+}
+
+/* SIDEBAR BRAND (scoped so it never clashes with the topbar's
+   own .topbar-brand below) */
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.sidebar-brand-icon {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-radius: 10px;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.brand-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.brand-text span {
+    display: block;
+    margin-top: 3px;
+    color: var(--sidebar-muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.collapse-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text);
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: .25s ease;
+}
+
+.collapse-btn:hover {
+    background: var(--primary);
+    color: #fff;
+}
+
+.sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px 12px 20px;
+}
+
+.sidebar-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-body::-webkit-scrollbar-track {
+    background: var(--sidebar-bg);
+}
+
+.sidebar-body::-webkit-scrollbar-thumb {
+    background: #374151;
+    border-radius: 10px;
+}
+
+.section-title {
+    padding: 10px 12px 8px;
+    color: #64748b;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.menu,
+.submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-item {
+    margin-bottom: 4px;
+}
+
+.menu-link {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: 9px;
+    color: var(--sidebar-text);
+    cursor: pointer;
+    position: relative;
+    transition: .25s ease;
+}
+
+.menu-link:hover {
+    background: var(--sidebar-hover);
+    color: #fff;
+}
+
+.menu-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.menu-icon {
+    width: 21px;
+    text-align: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.menu-name {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.menu-item.active > .menu-link {
+    background: linear-gradient(90deg, #2563eb, #1d4ed8);
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(37,99,235,.25);
+}
+
+.arrow {
+    font-size: 11px;
+    color: var(--sidebar-muted);
+    transition: .35s ease;
+}
+
+.menu-item.active > .menu-link .arrow {
+    transform: rotate(180deg);
+    color: #fff;
+}
+
+.submenu {
+    position: relative;
+    margin: 6px 0 7px 13px;
+    padding-left: 17px;
+    border-left: 1px solid rgba(148,163,184,.22);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+        max-height .45s cubic-bezier(.4,0,.2,1),
+        opacity .3s ease,
+        transform .35s ease;
+}
+
+.menu-item.active > .submenu {
+    max-height: 2000px;
+    opacity: 1;
+    transform: translateY(0);
+    padding-top: 5px;
+    padding-bottom: 8px;
+}
+
+.submenu > li {
+    position: relative;
+    margin: 3px 0;
+}
+
+.submenu > li::before {
+    content: "";
+    position: absolute;
+    left: -17px;
+    top: 50%;
+    width: 16px;
+    height: 1px;
+    background: rgba(148,163,184,.22);
+}
+
+.submenu-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 13px;
+    border-radius: 7px;
+    color: var(--sidebar-muted);
+    font-size: 12px;
+    font-weight: 500;
+    transition: .25s ease;
+}
+
+.submenu-link::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #64748b;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.submenu-link:hover {
+    background: rgba(37,99,235,.12);
+    color: #fff;
+    padding-left: 18px;
+}
+
+.submenu-link:hover::before {
+    background: #60a5fa;
+    transform: scale(1.5);
+}
+
+.submenu-link.active {
+    background: rgba(37,99,235,.16);
+    color: #60a5fa;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #2563eb;
+}
+
+.submenu .submenu {
+    margin-left: 7px;
+    padding-left: 15px;
+    border-left: 1px dashed rgba(148,163,184,.25);
+}
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--sidebar-border);
+    flex-shrink: 0;
+}
+
+.support-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e293b, #172033);
+    border: 1px solid rgba(148,163,184,.15);
+    transition: .25s ease;
+}
+
+.support-box:hover {
+    background: linear-gradient(135deg, #243247, #1e293b);
+    border-color: rgba(96,165,250,.35);
+}
+
+.support-avatar {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 5px 15px rgba(37,99,235,.25);
+}
+
+.support-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.support-info strong {
+    display: block;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.support-info span {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.support-btn {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 7px;
+    background: rgba(37,99,235,.15);
+    color: #60a5fa;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: .25s ease;
+}
+
+.support-btn:hover {
+    background: #2563eb;
+    color: #fff;
+    transform: translateX(2px);
+}
+
+
+/* =========================================================
+   COLLAPSED SIDEBAR
+========================================================= */
+
+body.sidebar-collapsed .sidebar {
+    width: var(--sidebar-collapsed-width);
+}
+
+body.sidebar-collapsed .brand-text,
+body.sidebar-collapsed .section-title,
+body.sidebar-collapsed .menu-name,
+body.sidebar-collapsed .arrow {
+    display: none;
+}
+
+body.sidebar-collapsed .sidebar-header {
+    justify-content: center;
+    padding: 0;
+}
+
+body.sidebar-collapsed .menu-link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.sidebar-collapsed .menu-left {
+    justify-content: center;
+    width: 100%;
+}
+
+body.sidebar-collapsed .submenu {
+    display: none !important;
+}
+
+body.sidebar-collapsed .support-box {
+    justify-content: center;
+    padding: 8px;
+}
+
+body.sidebar-collapsed .support-info,
+body.sidebar-collapsed .support-btn {
+    display: none;
+}
+
+body.sidebar-collapsed .support-avatar {
+    width: 40px;
+    height: 40px;
+}
+
+body.sidebar-collapsed .menu-link:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 2000;
+}
+
+
+/* =========================================================
+   SUPPORT MODAL
+========================================================= */
+
+.support-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    background: rgba(15,23,42,.65);
+    z-index: 3000;
+    opacity: 0;
+}
+
+.support-modal.show {
+    display: flex;
+    opacity: 1;
+}
+
+.support-modal-card {
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px;
+    position: relative;
+    box-shadow: 0 25px 60px rgba(0,0,0,.25);
+    animation: supportOpen .25s ease;
+}
+
+@keyframes supportOpen {
+    from { transform: translateY(20px) scale(.96); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.support-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.support-close:hover {
+    background: #fee2e2;
+    color: #ef4444;
+}
+
+.support-modal-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-size: 26px;
+}
+
+.support-modal-card h3 {
+    text-align: center;
+    color: #111827;
+    font-size: 21px;
+    margin-bottom: 6px;
+}
+
+.support-modal-card > p {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.support-actions {
+    display: grid;
+    gap: 10px;
+}
+
+.support-actions a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    transition: .2s ease;
+}
+
+.support-actions a:hover {
+    background: #eff6ff;
+    color: #2563eb;
+    transform: translateX(3px);
+}
+
+.support-actions a > i {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #dbeafe;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.support-actions strong {
+    display: block;
+    font-size: 13px;
+}
+
+.support-actions span {
+    display: block;
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   MAIN CONTENT AREA
+   (the sidebar is fixed, so the content column is pushed
+   over by its width and shrinks back when the sidebar
+   collapses; on mobile the sidebar becomes an off-canvas
+   drawer, so the content resets to full width there)
+========================================================= */
+
+.main {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+body.sidebar-collapsed .main {
+    margin-left: var(--sidebar-collapsed-width);
+    width: calc(100% - var(--sidebar-collapsed-width));
+}
+
+
+/* =========================================================
+   TOPBAR
+========================================================= */
+
+.topbar {
+    height: 68px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+/* Topbar's own brand block — kept separate from .sidebar-brand
+   above so the two never override each other's sizing/colors */
+
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.topbar-brand h2 {
+    font-size: 16px;
+}
+
+.topbar-brand span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.top-btn {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 8px;
+    color: #475467;
+    cursor: pointer;
+}
+
+.top-btn:hover {
+    color: var(--primary);
+    border-color: #c7d2fe;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+}
+
+.user img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+
+.user strong {
+    font-size: 11px;
+}
+
+.user small {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.content {
+    max-width: 100%;
+    margin: auto;
+    padding: 22px;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.page-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-title-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    background: #eef2ff;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.page-title h1 {
+    font-size: 19px;
+    margin-bottom: 4px;
+}
+
+.page-title p {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    height: 38px;
+    border-radius: 7px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.btn i {
+    margin-right: 5px;
+}
+
+.btn-primary {
+    color: #fff;
+    border: 0;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+}
+
+.btn-primary:hover {
+    opacity: .92;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-left span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.stat-left strong {
+    display: block;
+    font-size: 20px;
+    margin-top: 5px;
+}
+
+.stat-left small {
+    color: var(--green);
+    font-size: 9px;
+    display: block;
+    margin-top: 4px;
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.icon-purple { color: #6d28d9; background: #f3e8ff; }
+.icon-blue   { color: #2563eb; background: #eff6ff; }
+.icon-green  { color: #16a34a; background: #ecfdf3; }
+.icon-orange { color: #d97706; background: #fffbeb; }
+
+.main-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 330px;
+    gap: 18px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.card-header {
+    min-height: 58px;
+    padding: 13px 17px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.card-title i {
+    color: var(--primary);
+    font-size: 15px;
+}
+
+.card-body {
+    padding: 17px;
+}
+
+.recipient-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.form-control {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #d8dee8;
+    border-radius: 7px;
+    padding: 0 11px;
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.form-control:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.07);
+}
+
+.recipient-box {
+    border: 1px solid #d8dee8;
+    border-radius: 7px;
+    padding: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.recipient-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.recipient-icon {
+    width: 33px;
+    height: 33px;
+    background: #eef2ff;
+    color: var(--primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.recipient-info strong {
+    display: block;
+    font-size: 10px;
+}
+
+.recipient-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    margin-top: 2px;
+}
+
+.change-btn {
+    border: 0;
+    background: #eef2ff;
+    color: var(--primary);
+    padding: 6px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 9px;
+}
+
+.message-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+}
+
+.message-label label {
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.message-label span {
+    font-size: 9px;
+    color: var(--muted);
+}
+
+textarea {
+    width: 100%;
+    min-height: 155px;
+    resize: vertical;
+    border: 1px solid #d8dee8;
+    border-radius: 8px;
+    padding: 12px;
+    outline: none;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+textarea:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.07);
+}
+
+.message-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tool-buttons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.tool-btn {
+    height: 29px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 9px;
+    color: #475467;
+}
+
+.tool-btn:hover {
+    color: var(--primary);
+}
+
+.sms-count {
+    color: var(--muted);
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.sms-count strong {
+    color: var(--primary);
+}
+
+.template-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.template-row select {
+    flex: 1;
+}
+
+.template-save {
+    white-space: nowrap;
+    color: var(--primary);
+    border-color: #a5b4fc;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.option {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 11px;
+    cursor: pointer;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.option:hover {
+    border-color: #a5b4fc;
+}
+
+.option input {
+    accent-color: var(--primary);
+}
+
+.option i {
+    color: var(--primary);
+}
+
+.option strong {
+    display: block;
+    font-size: 9px;
+}
+
+.option span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    margin-top: 2px;
+}
+
+.schedule-box {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.schedule-box.show {
+    display: grid;
+}
+
+.right-card {
+    margin-bottom: 14px;
+}
+
+.right-body {
+    padding: 14px;
+}
+
+.balance {
+    background: linear-gradient(135deg, #4f46e5, #6d5dfc);
+    color: #fff;
+    border-radius: 9px;
+    padding: 17px;
+    margin-bottom: 14px;
+}
+
+.balance span {
+    font-size: 9px;
+    opacity: .85;
+}
+
+.balance strong {
+    display: block;
+    font-size: 23px;
+    margin: 6px 0;
+}
+
+.balance small {
+    font-size: 8px;
+    opacity: .85;
+}
+
+.delivery {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.delivery-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.delivery-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.delivery-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.delivery-left span {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+}
+
+.delivery-left strong {
+    display: block;
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.delivery-row > b {
+    font-size: 11px;
+}
+
+.campaign {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f1f3;
+}
+
+.campaign:last-child {
+    border-bottom: 0;
+}
+
+.campaign-left {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+}
+
+.campaign-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.campaign strong {
+    display: block;
+    font-size: 9px;
+}
+
+.campaign small {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    margin-top: 2px;
+}
+
+.status {
+    font-size: 8px;
+    padding: 4px 7px;
+    border-radius: 20px;
+}
+
+.status.sent {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.status.pending {
+    color: #a16207;
+    background: #fef3c7;
+}
+
+.view-all-btn {
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.guidelines-list {
+    padding-left: 16px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.8;
+}
+
+.send-area {
+    margin-top: 17px;
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.send-summary {
+    font-size: 9px;
+    color: var(--muted);
+}
+
+.send-summary strong {
+    color: var(--text);
+    font-size: 12px;
+}
+
+.send-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1024px) {
+
+    :root {
+        --sidebar-width: 260px;
+        --sidebar-collapsed-width: 72px;
+    }
+
+}
+
+@media (max-width: 1100px) {
+
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .right-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .right-card {
+        margin: 0;
+    }
+
+}
+
+/* MOBILE: sidebar becomes an off-canvas drawer, so the
+   content column must reset to full width instead of still
+   leaving room for it */
+
+@media (max-width: 768px) {
+
+    :root {
+        --mobile-sidebar-width: min(280px, 88vw);
+    }
+
+    .sidebar {
+        width: var(--mobile-sidebar-width);
+        transform: translateX(-105%);
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .mobile-menu {
+        display: flex;
+    }
+
+    .collapse-btn {
+        display: none;
+    }
+
+    .main,
+    body.sidebar-collapsed .main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    body.sidebar-collapsed .sidebar {
+        width: var(--mobile-sidebar-width);
+        transform: translateX(-105%);
+    }
+
+    body.sidebar-collapsed .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    body.sidebar-collapsed .brand-text,
+    body.sidebar-collapsed .section-title,
+    body.sidebar-collapsed .menu-name,
+    body.sidebar-collapsed .arrow {
+        display: block;
+    }
+
+    body.sidebar-collapsed .sidebar-header {
+        justify-content: space-between;
+        padding: 0 16px;
+    }
+
+    body.sidebar-collapsed .menu-link {
+        justify-content: space-between;
+        padding: 11px 13px;
+    }
+
+    body.sidebar-collapsed .menu-left {
+        justify-content: flex-start;
+        width: auto;
+    }
+
+    body.sidebar-collapsed .submenu {
+        display: block;
+    }
+
+    body.sidebar-collapsed .support-info,
+    body.sidebar-collapsed .support-btn {
+        display: block;
+    }
+
+    body.sidebar-collapsed .support-box {
+        justify-content: flex-start;
+        padding: 11px;
+    }
+
+    body.sidebar-collapsed .support-btn {
+        display: flex;
+    }
+
+    body.sidebar-collapsed .menu-link:hover::after {
+        display: none;
+    }
+
+}
+
+@media (max-width: 750px) {
+
+    .topbar {
+        padding: 0 12px;
+    }
+
+    .topbar-brand span,
+    .user-info {
+        display: none;
+    }
+
+    .content {
+        padding: 14px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+    }
+
+    .header-buttons {
+        width: 100%;
+    }
+
+    .header-buttons .btn {
+        flex: 1;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .recipient-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+
+    .right-column {
+        grid-template-columns: 1fr;
+    }
+
+    .send-area {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .send-buttons {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+    }
+
+    .send-buttons .btn {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    :root {
+        --mobile-sidebar-width: 86vw;
+    }
+
+    body {
+        font-size: 12px;
+    }
+
+    .mobile-menu {
+        top: calc(10px + env(safe-area-inset-top));
+        left: calc(10px + env(safe-area-inset-left));
+        width: 42px;
+        height: 42px;
+    }
+
+    .sidebar-header {
+        height: 64px;
+        min-height: 64px;
+    }
+
+    .support-modal-card {
+        padding: 24px 18px;
+    }
+
+    .topbar {
+        height: 60px;
+    }
+
+    .topbar-brand h2 {
+        font-size: 13px;
+    }
+
+    .top-actions {
+        gap: 3px;
+    }
+
+    .top-btn {
+        width: 32px;
+        height: 32px;
+    }
+
+    .user {
+        display: none;
+    }
+
+    .content {
+        padding: 10px;
+    }
+
+    .page-title h1 {
+        font-size: 16px;
+    }
+
+    .page-title p {
+        font-size: 9px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 11px;
+    }
+
+    .stat-left strong {
+        font-size: 17px;
+    }
+
+    .stat-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .card-body {
+        padding: 12px;
+    }
+
+    .template-row {
+        flex-direction: column;
+    }
+
+    .template-save {
+        width: 100%;
+    }
+
+    .tool-buttons {
+        flex-wrap: wrap;
+    }
+
+    .schedule-box {
+        grid-template-columns: 1fr;
+    }
+
+    .send-buttons {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    :root {
+        --mobile-sidebar-width: 92vw;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+}
+
+@media (hover: none) {
+
+    .mobile-menu:hover { background: var(--primary); }
+    .collapse-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-text); }
+    .menu-link:hover { background: transparent; color: var(--sidebar-text); }
+    .menu-link:hover::after { display: none; }
+    .submenu-link:hover { background: transparent; color: var(--sidebar-muted); padding-left: 13px; }
+    .submenu-link:hover::before { background: #64748b; transform: none; }
+    .support-box:hover { background: linear-gradient(135deg, #1e293b, #172033); border-color: rgba(148, 163, 184, .15); }
+    .support-btn:hover { background: rgba(37, 99, 235, .15); color: #60a5fa; transform: none; }
+    .support-close:hover { background: #f1f5f9; color: #64748b; }
+
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     MOBILE MENU BUTTON
+========================================================= -->
+
+<button
+    class="mobile-menu"
+    id="mobileMenu"
+    type="button"
+    aria-label="Open navigation menu"
+    aria-expanded="false">
+
+    <i class="fas fa-bars"></i>
+
+</button>
+
+
+<!-- =========================================================
+     OVERLAY (used for the mobile sidebar drawer)
+========================================================= -->
+
+<div
+    class="overlay"
+    id="overlay">
+</div>
+
+
+<!-- =========================================================
+     SIDEBAR
+========================================================= -->
+
+<aside
+    class="sidebar"
+    id="sidebar">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="sidebar-header">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-brand-icon">
+
+                <i class="fas fa-building"></i>
+
+            </div>
+
+            <div class="brand-text">
+
+                <strong>
+                    CO-OPERATIVE ERP
+                </strong>
+
+                <span>
+                    Management System
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="collapse-btn"
+            id="collapseBtn"
+            type="button">
+
+             <i class="fa fa-chevron-circle-right" aria-hidden="true"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         SIDEBAR BODY
+    ====================================================== -->
+
+    <div class="sidebar-body">
+
+
+        <div class="section-title">
+            Main Menu
+        </div>
+
+
+        <ul class="menu">
+
+
+            <!-- DASHBOARD -->
+
+            <li class="menu-item">
+
+                <a
+                    href="ERP.html"
+                    class="menu-link"
+                    data-tooltip="Dashboard">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-home menu-icon"></i>
+
+                        <span class="menu-name">
+                            Dashboard
+                        </span>
+
+                    </div>
+
+                </a>
+
+            </li>
+
+
+            <!-- MEMBERS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Members">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-users menu-icon"></i>
+
+                        <span class="menu-name">
+                            Members
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="members.html"
+                           class="submenu-link">
+                            Member List
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            New Member
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="members_category.html"
+                           class="submenu-link">
+                            Member Category
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="members_transfer.html"
+                           class="submenu-link">
+                            Members Transfer
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Member Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- SAVINGS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Savings">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-piggy-bank menu-icon"></i>
+
+                        <span class="menu-name">
+                            Savings
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+                    <li>
+                        <a href="savings_types.html"
+                           class="submenu-link">
+                            Savings Types
+                        </a>
+                    </li>
+                     <li>
+                        <a href="savings_account_create.html"
+                           class="submenu-link">
+                            Savings Accounts Creates
+                        </a>
+                    </li>
+                    <li>
+                        <a href="saving_collection.html"
+                           class="submenu-link">
+                            Saving Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="deposit.html"
+                           class="submenu-link">
+                            Deposit
+                        </a>
+                    </li>
+
+
+                    <!-- WITHDRAW -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a
+                            href="#"
+                            class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Withdraw
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="withdrawal.html"
+                                   class="submenu-link">
+                                    New Withdrawal Apply
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="withdrawal.html"
+                                   class="submenu-link">
+                                    Withdraw Approval
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="withdrawal_list.html"
+                                   class="submenu-link">
+                                    Withdraw List
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <li>
+                        <a href="interest_setup.html"
+                           class="submenu-link">
+                            Interest
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Advancde Collection
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- LOANS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Loans">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-money-bill-wave menu-icon"></i>
+
+                        <span class="menu-name">
+                            Loans
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="lone.html"
+                           class="submenu-link">
+                            Loan Entry
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="lone-approval.html"
+                           class="submenu-link">
+                            Loan Approval
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="loan_disbursement.html"
+                           class="submenu-link">
+                            Loan Disbursement
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="lone_schedules.html"
+                           class="submenu-link">
+                            Loan Schedule
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="loan-closing.html"
+                           class="submenu-link">
+                            Loan Closing
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Loan Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- COLLECTION -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Collection">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-hand-holding-usd menu-icon"></i>
+
+                        <span class="menu-name">
+                            Collection
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="collection.html"
+                           class="submenu-link">
+                            Loan Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Saving Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="daily_collection.html"
+                           class="submenu-link">
+                            Daily Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="due-collection.html"
+                           class="submenu-link">
+                            Due Collection
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="advance-collection.html"
+                           class="submenu-link">
+                            Advance Collection
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- ACCOUNTING -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Accounting">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-calculator menu-icon"></i>
+
+                        <span class="menu-name">
+                            Accounting
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+                       <li>
+                        <a href="acmodel/erp_accounts_module.html"class="submenu-link">Accounts Module</a>
+                    </li>
+                    <li>
+                        <a href="accounting.html"
+                           class="submenu-link">
+                            Voucher Entry
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Cash Book
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Bank Book
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            General Ledger
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Trial Balance
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Balance Sheet
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Income Statement
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- BRANCHES -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Branches">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-building menu-icon"></i>
+
+                        <span class="menu-name">
+                            Branches
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="branches_collection_management.html"
+                           class="submenu-link">
+                            Branch List
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Add Branch
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Branch Manager
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Branch Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- =================================================
+                 EMPLOYEES
+            ================================================= -->
+
+            <li class="menu-item has-submenu">
+
+                <a href="#"
+                   class="menu-link menu-toggle">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-user-tie menu-icon"></i>
+
+                        <span class="menu-name">
+                            Employees
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="emplayers.html"
+                           class="submenu-link">
+                            Employee List
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            New Employee
+                        </a>
+                    </li>
+
+
+                    <!-- Attendance Menagement -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a href="#"
+                           class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Attendance Menagement
+                                </span>
+
+                            </div>
+                            <i class="fas fa-angle-down arrow"></i>
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="Leave_Apply.html"
+                                   class="submenu-link">
+
+                                    Manual Apply
+
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="attendance_full_mounth.html"
+                                   class="submenu-link">
+
+                                   Attendance List
+
+                                </a>
+                            </li>
+                            <li>
+                                <a href="duty_roster.html"
+                                   class="submenu-link">
+
+                                  Duty Roster
+
+                                </a>
+                            </li>
+                             <li>
+                                <a href="shift_management.html"
+                                   class="submenu-link">
+
+                                  Shift Menagement
+
+                                </a>
+                            </li>
+                             <li>
+                                <a href="leave.html"
+                                   class="submenu-link">
+
+                                  Leave Approval
+
+                                </a>
+                            </li>
+                        </ul>
+
+                    </li>
+                    <!-- Leave Menagement -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a href="#"
+                           class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Leave Menagement
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="leave_application.html"
+                                   class="submenu-link">
+
+                                    Leave Apply
+
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="leave_lsit.html"
+                                   class="submenu-link">
+
+                                   Leave List
+
+                                </a>
+                            </li>
+                            <li>
+                                <a href="leave.html"
+                                   class="submenu-link">
+
+                                   Leave Approval
+
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+                     <li>
+                        <a href="employeesalary.html"
+                           class="submenu-link">
+                            Salary
+                        </a>
+                    </li>
+                </ul>
+
+            </li>
+<!-- MY Approval -->
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="My Approval">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-check menu-icon"></i>
+
+                        <span class="menu-name">
+                            My Approval
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="sattings.html"
+                           class="submenu-link">
+                            Lone Approval
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Leave Approval
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Attendance Approval
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Withdrawal Approval
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- REPORTS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Reports">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-chart-line menu-icon"></i>
+
+                        <span class="menu-name">
+                            Reports
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="reports.html"
+                           class="submenu-link">
+                            Dashboard Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Member Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Saving Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Loan Report
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Collection Report
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- SMS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="SMS Service">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-envelope menu-icon"></i>
+
+                        <span class="menu-name">
+                            SMS Service
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Send SMS
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link active">
+                            Bulk SMS
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            SMS History
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- NOTIFICATIONS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Notifications">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-bell menu-icon"></i>
+
+                        <span class="menu-name">
+                            Notifications
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            All Notifications
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Member Notice
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            System Alerts
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+            <!-- SETTINGS -->
+
+            <li class="menu-item has-submenu">
+
+                <a
+                    href="#"
+                    class="menu-link menu-toggle"
+                    data-tooltip="Settings">
+
+                    <div class="menu-left">
+
+                        <i class="fas fa-cogs menu-icon"></i>
+
+                        <span class="menu-name">
+                            Settings
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-angle-down arrow"></i>
+
+                </a>
+
+
+                <ul class="submenu">
+
+                    <li>
+                        <a href="sattings.html"
+                           class="submenu-link">
+                            General Settings
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Company Profile
+                        </a>
+                    </li>
+
+
+                    <!-- USER MANAGEMENT -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a
+                            href="#"
+                            class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    User Management
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="user.html"
+                                   class="submenu-link">
+                                    Add User
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="manageusers.html"
+                                   class="submenu-link">
+                                    Manage Users
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <!-- MENU PRIVILEGE -->
+
+                    <li class="menu-item has-submenu">
+
+                        <a
+                            href="#"
+                            class="menu-link menu-toggle">
+
+                            <div class="menu-left">
+
+                                <span class="menu-name">
+                                    Menu Privilege
+                                </span>
+
+                            </div>
+
+                            <i class="fas fa-angle-down arrow"></i>
+
+                        </a>
+
+
+                        <ul class="submenu">
+
+                            <li>
+                                <a href="addmenu.html"
+                                   class="submenu-link">
+                                    Add Menu
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="menu_privilege_list.html"
+                                   class="submenu-link">
+                                    Menu privileges List
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Role Permission
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#"
+                           class="submenu-link">
+                            Backup Database
+                        </a>
+                    </li>
+
+                </ul>
+
+            </li>
+
+
+        </ul>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUPPORT FOOTER
+    ====================================================== -->
+
+    <div class="sidebar-footer">
+
+        <div class="support-box">
+
+
+            <div class="support-avatar">
+
+                <i class="fas fa-headset"></i>
+
+            </div>
+
+
+            <div class="support-info">
+
+                <strong>
+                    Help Line
+                </strong>
+
+                <span>
+                    Need help? Contact support
+                </span>
+
+            </div>
+
+
+            <button
+                class="support-btn"
+                id="supportBtn"
+                type="button"
+                title="Open Support">
+
+                <i class="fas fa-arrow-right"></i>
+
+            </button>
+
+
+        </div>
+
+    </div>
+
+</aside>
+<!-- =========================================================
+     SUPPORT MODAL
+========================================================= -->
+
+<div
+    class="support-modal"
+    id="supportModal">
+
+
+    <div class="support-modal-card">
+
+
+        <button
+            class="support-close"
+            id="supportClose"
+            type="button">
+
+            <i class="fas fa-times"></i>
+
+        </button>
+
+
+        <div class="support-modal-icon">
+
+            <i class="fas fa-headset"></i>
+
+        </div>
+
+
+        <h3>
+            Support Help
+        </h3>
+
+
+        <p>
+            How can we help you today?
+        </p>
+
+
+        <div class="support-actions">
+
+
+            <!-- CALL -->
+
+            <a href="tel:+8801700000000">
+
+                <i class="fas fa-phone"></i>
+
+                <div>
+
+                    <strong>
+                        Call Support
+                    </strong>
+
+                    <span>
+                        +880 1700-000000
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- EMAIL -->
+
+            <a href="mailto:support@example.com">
+
+                <i class="fas fa-envelope"></i>
+
+                <div>
+
+                    <strong>
+                        Email Support
+                    </strong>
+
+                    <span>
+                        support@example.com
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- TICKET -->
+
+            <a href="#">
+
+                <i class="fas fa-ticket-alt"></i>
+
+                <div>
+
+                    <strong>
+                        Create Support Ticket
+                    </strong>
+
+                    <span>
+                        Submit a new support request
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- HELP CENTER -->
+
+            <a href="#">
+
+                <i class="fas fa-book"></i>
+
+                <div>
+
+                    <strong>
+                        Help Center
+                    </strong>
+
+                    <span>
+                        View ERP user guides
+                    </span>
+
+                </div>
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     PAGE CONTENT (sits to the right of the fixed sidebar)
+========================================================= -->
+<div class="main">
+
+<!-- TOPBAR -->
+<header class="topbar">
+
+    <div class="topbar-brand">
+        <div class="topbar-brand-icon">
+            <i class="fa-solid fa-comments"></i>
+        </div>
+
+        <div>
+            <h2>Cooperative ERP</h2>
+            <span>Communication Management</span>
+        </div>
+    </div>
+
+    <div class="top-actions">
+
+        <button class="top-btn" type="button">
+            <i class="fa-regular fa-bell"></i>
+        </button>
+
+        <button class="top-btn" type="button">
+            <i class="fa-solid fa-gear"></i>
+        </button>
+
+        <div class="user">
+            <img src="https://i.pravatar.cc/100?img=12" alt="User">
+
+            <div class="user-info">
+                <strong>Super Admin</strong>
+                <small>Administrator</small>
+            </div>
+        </div>
+
+    </div>
+
+</header>
+
+
+<main class="content">
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+
+    <div class="page-title">
+
+        <div class="page-title-icon">
+            <i class="fa-solid fa-paper-plane"></i>
+        </div>
+
+        <div>
+            <h1>Bulk SMS</h1>
+            <p>Send SMS messages to members, groups or selected recipients.</p>
+        </div>
+
+    </div>
+
+    <div class="header-buttons">
+
+        <button class="btn" type="button">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            SMS History
+        </button>
+
+        <button class="btn btn-primary" type="button">
+            <i class="fa-solid fa-file-lines"></i>
+            SMS Templates
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- STATISTICS -->
+<section class="stats">
+
+    <div class="stat-card">
+
+        <div class="stat-left">
+            <span>Available SMS Balance</span>
+            <strong>24,850</strong>
+            <small>+1,250 this month</small>
+        </div>
+
+        <div class="stat-icon icon-purple">
+            <i class="fa-solid fa-message"></i>
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-left">
+            <span>SMS Sent Today</span>
+            <strong>1,248</strong>
+            <small>+12.5% from yesterday</small>
+        </div>
+
+        <div class="stat-icon icon-blue">
+            <i class="fa-solid fa-paper-plane"></i>
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-left">
+            <span>Successful Delivery</span>
+            <strong>98.7%</strong>
+            <small>Excellent delivery rate</small>
+        </div>
+
+        <div class="stat-icon icon-green">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-left">
+            <span>Scheduled SMS</span>
+            <strong>08</strong>
+            <small>Next at 08:30 PM</small>
+        </div>
+
+        <div class="stat-icon icon-orange">
+            <i class="fa-regular fa-clock"></i>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- MAIN -->
+<div class="main-grid">
+
+<!-- COMPOSER -->
+<section class="card">
+
+    <div class="card-header">
+
+        <div class="card-title">
+            <i class="fa-solid fa-pen-to-square"></i>
+            Create Bulk SMS
+        </div>
+
+        <span style="font-size:9px;color:#667085;">
+            Campaign ID: SMS-2026-0815
+        </span>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <!-- RECIPIENT -->
+        <div class="recipient-grid">
+
+            <div class="form-group">
+
+                <label>Recipient Group</label>
+
+                <select class="form-control">
+                    <option>All Active Members</option>
+                    <option>Selected Members</option>
+                    <option>Loan Members</option>
+                    <option>Savings Members</option>
+                    <option>Inactive Members</option>
+                    <option>Custom Group</option>
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Branch</label>
+
+                <select class="form-control">
+                    <option>All Branches</option>
+                    <option>Dhaka Main Branch</option>
+                    <option>Mirpur Branch</option>
+                    <option>Uttara Branch</option>
+                    <option>Chittagong Branch</option>
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="recipient-box">
+
+            <div class="recipient-info">
+
+                <div class="recipient-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div>
+                    <strong>1,248 Recipients Selected</strong>
+                    <span>1,235 active mobile numbers available</span>
+                </div>
+
+            </div>
+
+            <button class="change-btn" type="button">
+                Change
+            </button>
+
+        </div>
+
+
+        <!-- TEMPLATE -->
+        <div class="template-row">
+
+            <select class="form-control">
+                <option>-- Select SMS Template --</option>
+                <option>Monthly Savings Reminder</option>
+                <option>Loan Installment Reminder</option>
+                <option>Payment Confirmation</option>
+                <option>Important Notice</option>
+                <option>Meeting Announcement</option>
+            </select>
+
+            <button class="btn template-save" type="button">
+                <i class="fa-solid fa-plus"></i>
+                Save Template
+            </button>
+
+        </div>
+
+
+        <!-- MESSAGE -->
+        <div style="margin-top:17px;">
+
+            <div class="message-label">
+
+                <label>SMS Message</label>
+
+                <span>
+                    Personalization supported
+                </span>
+
+            </div>
+
+            <textarea
+                id="smsMessage"
+                oninput="countSMS()">Dear {Member Name},
+
+Your monthly savings installment is due.
+Please visit your nearest branch to make your payment.
+
+Thank you,
+Cooperative Society</textarea>
+
+
+            <div class="message-tools">
+
+                <div class="tool-buttons">
+
+                    <button class="tool-btn" type="button"
+                            onclick="insertText('{Member Name}')">
+                        <i class="fa-regular fa-user"></i>
+                        Member Name
+                    </button>
+
+                    <button class="tool-btn" type="button"
+                            onclick="insertText('{Member ID}')">
+                        Member ID
+                    </button>
+
+                    <button class="tool-btn" type="button"
+                            onclick="insertText('{Branch Name}')">
+                        Branch
+                    </button>
+
+                    <button class="tool-btn" type="button"
+                            onclick="insertText('{Date}')">
+                        Date
+                    </button>
+
+                </div>
+
+                <div class="sms-count">
+                    <strong id="characters">0</strong>/160
+                    &nbsp; | &nbsp;
+                    <strong id="smsNumber">1</strong> SMS
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEND TYPE -->
+        <div class="options">
+
+            <label class="option">
+
+                <input
+                    type="radio"
+                    name="sendType"
+                    value="now"
+                    checked
+                    onchange="toggleSchedule()">
+
+                <i class="fa-solid fa-paper-plane"></i>
+
+                <div>
+                    <strong>Send Now</strong>
+                    <span>Send immediately</span>
+                </div>
+
+            </label>
+
+
+            <label class="option">
+
+                <input
+                    type="radio"
+                    name="sendType"
+                    value="schedule"
+                    onchange="toggleSchedule()">
+
+                <i class="fa-regular fa-calendar"></i>
+
+                <div>
+                    <strong>Schedule</strong>
+                    <span>Send at selected time</span>
+                </div>
+
+            </label>
+
+
+            <label class="option">
+
+                <input
+                    type="radio"
+                    name="sendType"
+                    value="draft">
+
+                <i class="fa-regular fa-floppy-disk"></i>
+
+                <div>
+                    <strong>Save Draft</strong>
+                    <span>Send later</span>
+                </div>
+
+            </label>
+
+        </div>
+
+
+        <!-- SCHEDULE -->
+        <div class="schedule-box" id="scheduleBox">
+
+            <input
+                type="date"
+                class="form-control">
+
+            <input
+                type="time"
+                class="form-control">
+
+        </div>
+
+
+        <!-- SEND -->
+        <div class="send-area">
+
+            <div class="send-summary">
+                Recipients:
+                <strong>1,248</strong>
+                &nbsp; | &nbsp;
+                Estimated SMS:
+                <strong id="estimated">1,248</strong>
+            </div>
+
+            <div class="send-buttons">
+
+                <button class="btn" type="button">
+                    Cancel
+                </button>
+
+                <button
+                    class="btn btn-primary"
+                    type="button"
+                    onclick="sendBulkSMS()">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Send Bulk SMS
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RIGHT COLUMN -->
+<div class="right-column">
+
+<!-- BALANCE -->
+<section class="card right-card">
+
+    <div class="right-body">
+
+        <div class="balance">
+
+            <span>SMS CREDIT BALANCE</span>
+
+            <strong>24,850</strong>
+
+            <small>
+                Last updated: Today, 06:25 PM
+            </small>
+
+        </div>
+
+
+        <div class="card-title" style="margin-bottom:12px;">
+            <i class="fa-solid fa-chart-simple"></i>
+            Delivery Summary
+        </div>
+
+
+        <div class="delivery">
+
+            <div class="delivery-row">
+
+                <div class="delivery-left">
+
+                    <div class="delivery-icon">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+
+                    <div>
+                        <span>Total Sent</span>
+                        <strong>18,450</strong>
+                    </div>
+
+                </div>
+
+                <b>100%</b>
+
+            </div>
+
+
+            <div class="delivery-row">
+
+                <div class="delivery-left">
+
+                    <div class="delivery-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div>
+                        <span>Delivered</span>
+                        <strong>18,210</strong>
+                    </div>
+
+                </div>
+
+                <b style="color:#16a34a;">98.7%</b>
+
+            </div>
+
+
+            <div class="delivery-row">
+
+                <div class="delivery-left">
+
+                    <div class="delivery-icon">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+
+                    <div>
+                        <span>Failed</span>
+                        <strong>240</strong>
+                    </div>
+
+                </div>
+
+                <b style="color:#dc2626;">1.3%</b>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT CAMPAIGNS -->
+<section class="card right-card">
+
+    <div class="card-header">
+
+        <div class="card-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Recent Campaigns
+        </div>
+
+        <button class="view-all-btn" type="button">
+            View All
+        </button>
+
+    </div>
+
+
+    <div class="right-body">
+
+        <div class="campaign">
+
+            <div class="campaign-left">
+
+                <div class="campaign-icon">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+
+                <div>
+                    <strong>Monthly Savings</strong>
+                    <small>1,248 recipients</small>
+                </div>
+
+            </div>
+
+            <span class="status sent">Sent</span>
+
+        </div>
+
+
+        <div class="campaign">
+
+            <div class="campaign-left">
+
+                <div class="campaign-icon">
+                    <i class="fa-solid fa-money-check-dollar"></i>
+                </div>
+
+                <div>
+                    <strong>Loan Reminder</strong>
+                    <small>845 recipients</small>
+                </div>
+
+            </div>
+
+            <span class="status sent">Sent</span>
+
+        </div>
+
+
+        <div class="campaign">
+
+            <div class="campaign-left">
+
+                <div class="campaign-icon">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+
+                <div>
+                    <strong>Branch Meeting</strong>
+                    <small>320 recipients</small>
+                </div>
+
+            </div>
+
+            <span class="status pending">Scheduled</span>
+
+        </div>
+
+
+        <div class="campaign">
+
+            <div class="campaign-left">
+
+                <div class="campaign-icon">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+
+                <div>
+                    <strong>Payment Notice</strong>
+                    <small>512 recipients</small>
+                </div>
+
+            </div>
+
+            <span class="status sent">Sent</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- QUICK INFO -->
+<section class="card right-card">
+
+    <div class="card-header">
+
+        <div class="card-title">
+            <i class="fa-solid fa-circle-info"></i>
+            SMS Guidelines
+        </div>
+
+    </div>
+
+    <div class="right-body">
+
+        <ul class="guidelines-list">
+
+            <li>Use clear and simple messages.</li>
+
+            <li>Never include PIN or password.</li>
+
+            <li>Verify recipient numbers before sending.</li>
+
+            <li>Maximum 160 characters per SMS segment.</li>
+
+            <li>Check your SMS balance before campaign.</li>
+
+        </ul>
+
+    </div>
+
+</section>
+
+</div>
+
+</div>
+
+</main>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const body = document.body;
+const sidebar = document.getElementById("sidebar");
+const collapseBtn = document.getElementById("collapseBtn");
+const mobileMenu = document.getElementById("mobileMenu");
+const overlay = document.getElementById("overlay");
+const supportBtn = document.getElementById("supportBtn");
+const supportModal = document.getElementById("supportModal");
+const supportClose = document.getElementById("supportClose");
+
+
+/* =========================================================
+   SUBMENU TOGGLE
+========================================================= */
+
+document.querySelectorAll(".menu-toggle").forEach(function (toggle) {
+
+    toggle.addEventListener("click", function (e) {
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const currentItem = this.closest(".menu-item");
+
+        if (!currentItem) return;
+
+        const parent = currentItem.parentElement;
+        const isOpen = currentItem.classList.contains("active");
+
+        /* CLOSE SIBLING MENUS */
+        parent.querySelectorAll(":scope > .menu-item.has-submenu").forEach(function (item) {
+            if (item !== currentItem) {
+                item.classList.remove("active");
+            }
+        });
+
+        /* TOGGLE CURRENT */
+        currentItem.classList.toggle("active", !isOpen);
+
+    });
+
+});
+
+
+/* =========================================================
+   SUBMENU ACTIVE
+========================================================= */
+
+document.querySelectorAll(".submenu-link").forEach(function (link) {
+
+    link.addEventListener("click", function () {
+
+        document.querySelectorAll(".submenu-link.active").forEach(function (item) {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        /* OPEN PARENT MENUS */
+        let parent = this.closest(".menu-item");
+
+        while (parent) {
+            parent.classList.add("active");
+            parent = parent.parentElement?.closest(".menu-item");
+        }
+
+        /* CLOSE MOBILE MENU */
+        if (window.innerWidth <= 768) {
+            closeMobileMenu();
+        }
+
+    });
+
+});
+
+
+/* =========================================================
+   DESKTOP COLLAPSE
+========================================================= */
+
+collapseBtn.addEventListener("click", function () {
+
+    if (window.innerWidth > 768) {
+
+        const collapsed = body.classList.toggle("sidebar-collapsed");
+
+        /* CLOSE OPEN MENUS */
+        if (collapsed) {
+            document.querySelectorAll(".menu-item.active").forEach(function (item) {
+                item.classList.remove("active");
+            });
+        }
+
+    }
+
+});
+
+
+/* =========================================================
+   OPEN / CLOSE MOBILE DRAWER
+========================================================= */
+
+function openMobileMenu() {
+
+    sidebar.classList.add("mobile-open");
+    body.classList.add("menu-open");
+    overlay.classList.add("show");
+
+    mobileMenu.innerHTML = '<i class="fas fa-times"></i>';
+    mobileMenu.setAttribute("aria-expanded", "true");
+
+}
+
+function closeMobileMenu() {
+
+    sidebar.classList.remove("mobile-open");
+    body.classList.remove("menu-open");
+    overlay.classList.remove("show");
+
+    mobileMenu.innerHTML = '<i class="fas fa-bars"></i>';
+    mobileMenu.setAttribute("aria-expanded", "false");
+
+}
+
+mobileMenu.addEventListener("click", function () {
+
+    if (sidebar.classList.contains("mobile-open")) {
+        closeMobileMenu();
+    } else {
+        openMobileMenu();
+    }
+
+});
+
+overlay.addEventListener("click", function () {
+    closeMobileMenu();
+});
+
+
+/* =========================================================
+   ESCAPE KEY
+========================================================= */
+
+document.addEventListener("keydown", function (e) {
+
+    if (e.key === "Escape") {
+        closeMobileMenu();
+        closeSupportModal();
+    }
+
+});
+
+
+/* =========================================================
+   SUPPORT MODAL
+========================================================= */
+
+supportBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    supportModal.classList.add("show");
+});
+
+function closeSupportModal() {
+    supportModal.classList.remove("show");
+}
+
+supportClose.addEventListener("click", function () {
+    closeSupportModal();
+});
+
+supportModal.addEventListener("click", function (e) {
+    if (e.target === supportModal) {
+        closeSupportModal();
+    }
+});
+
+
+/* =========================================================
+   RESPONSIVE RESIZE
+========================================================= */
+
+let resizeTimer;
+
+window.addEventListener("resize", function () {
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(function () {
+
+        if (window.innerWidth > 768) {
+            closeMobileMenu();
+        }
+
+        if (window.innerWidth <= 768) {
+            body.classList.remove("sidebar-collapsed");
+        }
+
+    }, 150);
+
+});
+
+
+/* =========================================================
+   AUTO TOOLTIP
+========================================================= */
+
+document.querySelectorAll(".menu-link").forEach(function (link) {
+
+    const name = link.querySelector(".menu-name");
+
+    if (name && !link.hasAttribute("data-tooltip")) {
+        link.setAttribute("data-tooltip", name.textContent.trim());
+    }
+
+});
+
+
+/* =========================================================
+   SMS COMPOSER
+========================================================= */
+
+function countSMS() {
+
+    const message = document.getElementById("smsMessage").value;
+    const length = message.length;
+    const sms = Math.max(1, Math.ceil(length / 160));
+
+    document.getElementById("characters").textContent = length;
+    document.getElementById("smsNumber").textContent = sms;
+    document.getElementById("estimated").textContent = (1248 * sms).toLocaleString();
+
+}
+
+function insertText(text) {
+
+    const textarea = document.getElementById("smsMessage");
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    textarea.value =
+        textarea.value.substring(0, start) +
+        text +
+        textarea.value.substring(end);
+
+    textarea.focus();
+    textarea.selectionStart = textarea.selectionEnd = start + text.length;
+
+    countSMS();
+
+}
+
+function toggleSchedule() {
+
+    const schedule = document.querySelector('input[name="sendType"][value="schedule"]');
+    const box = document.getElementById("scheduleBox");
+
+    if (schedule.checked) {
+        box.classList.add("show");
+    } else {
+        box.classList.remove("show");
+    }
+
+}
+
+function sendBulkSMS() {
+
+    const message = document.getElementById("smsMessage").value.trim();
+
+    if (!message) {
+        alert("Please enter an SMS message.");
+        return;
+    }
+
+    const schedule = document.querySelector('input[name="sendType"][value="schedule"]').checked;
+
+    if (schedule) {
+        alert("Bulk SMS has been scheduled successfully.");
+    } else {
+        if (confirm("Send SMS to 1,248 recipients?")) {
+            alert("Bulk SMS campaign sent successfully.");
+        }
+    }
+
+}
+
+document.addEventListener("DOMContentLoaded", countSMS);
+
+</script>
+
+</body>
+</html>
